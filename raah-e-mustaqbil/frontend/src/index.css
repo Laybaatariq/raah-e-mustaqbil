@@ -1,0 +1,405 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   RAAH-E-MUSTAQBIL AI — Design System & Semantic Tokens
+   Warm Editorial · Deep Forest Dark Mode · Calm · Trustworthy
+   ============================================================ */
+
+:root {
+  /* ── LIGHT THEME — Warm Ivory × Forest Green ── */
+
+  /* Backgrounds */
+  --bg-main: #F7F5EF;
+  --bg-section: #F1EFE8;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #FCFBF7;
+  --bg-higher: #FFFFFF;
+
+  /* Text */
+  --text-main: #17221D;
+  --text-secondary: #657169;
+  --text-muted: #89928C;
+
+  /* Borders */
+  --border-line: #E1E5DF;
+
+  /* Primary palette */
+  --primary-forest: #17221D;
+  --primary-green: #536B5B;
+  --primary-green-hover: #3D5246;
+
+  /* Accent tones */
+  --light-sage: #DCE6DE;
+  --soft-green: #E7EEE8;
+  --gold: #B99652;
+  --gold-soft: #F0E7D2;
+
+  /* Semantic states */
+  --success: #52745D;
+  --success-soft: #E3EBE6;
+  --warning: #B88745;
+  --warning-soft: #F4ECE1;
+  --danger: #A35D58;
+  --danger-soft: #F0E5E4;
+
+  /* ── Backward-compatible Tailwind aliases ── */
+  --forest: #17221D;
+  --sage: #536B5B;
+  --sage-2: #6F8D79;
+  --sage-soft: #DCE6DE;
+  --sage-pale: #E7EEE8;
+  --ivory: #F7F5EF;
+  --muted: #89928C;
+  --line: #E1E5DF;
+  --white: #FFFFFF;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-nav: 22px;
+
+  /* Shadows — light, warm */
+  --shadow-card: 0 1px 2px rgba(23, 34, 29, 0.04), 0 2px 8px rgba(23, 34, 29, 0.05);
+  --shadow-card-hover: 0 2px 6px rgba(23, 34, 29, 0.05), 0 10px 24px rgba(23, 34, 29, 0.09);
+  --shadow-panel: 0 12px 32px rgba(23, 34, 29, 0.10);
+  --shadow-sm: 0 1px 2px rgba(23, 34, 29, 0.05);
+
+  /* Typography */
+  --font-heading: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --dur-slow: 400ms;
+}
+
+/* ============================================================
+   DARK MODE OVERRIDES — Triggered by .dark on <html>
+   Deep Forest Green Palette · Quiet · Premium · Academic
+   ============================================================ */
+.dark {
+  /* ── DARK THEME — Deep Forest ── */
+
+  /* Backgrounds */
+  --bg-main: #0F1713;
+  --bg-section: #0F1713;
+  --bg-surface: #151F1A;
+  --bg-surface-elevated: #1B2821;
+  --bg-higher: #213129;
+
+  /* Text */
+  --text-main: #F1F3EE;
+  --text-secondary: #AAB5AD;
+  --text-muted: #7F8B83;
+
+  /* Borders */
+  --border-line: #2A3831;
+
+  /* Primary palette */
+  --primary-forest: #0B120F;
+  --primary-green: #6F8D79;
+  --primary-green-hover: #AFC0B3;
+
+  /* Accent tones */
+  --light-sage: #AFC0B3;
+  --soft-green: #26372E;
+  --gold: #C8AA65;
+  --gold-soft: #3A3222;
+
+  /* Semantic states */
+  --success: #7FA98A;
+  --success-soft: #1D3028;
+  --warning: #C8AA65;
+  --warning-soft: #3A3222;
+  --danger: #C77B76;
+  --danger-soft: #352120;
+
+  /* ── Backward-compatible Tailwind aliases ── */
+  --forest: #F1F3EE;
+  --sage: #6F8D79;
+  --sage-2: #AFC0B3;
+  --sage-soft: #26372E;
+  --sage-pale: #1B2821;
+  --ivory: #0F1713;
+  --muted: #7F8B83;
+  --line: #2A3831;
+  --white: #151F1A;
+
+  /* Shadows — deep, no glow */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.30);
+  --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 24px rgba(0, 0, 0, 0.40);
+  --shadow-panel: 0 12px 40px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Global dark mode body & overrides ── */
+.dark body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+}
+
+.dark .card {
+  background: var(--bg-surface);
+  border-color: var(--border-line);
+  color: var(--text-main);
+}
+
+.dark .input {
+  background: var(--bg-surface);
+  border-color: var(--border-line);
+  color: var(--text-main);
+}
+.dark .input::placeholder { color: var(--text-muted); }
+.dark .input:hover { border-color: var(--primary-green); }
+.dark .input:focus {
+  border-color: var(--primary-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-green) 20%, transparent);
+}
+
+/* Dark-mode selects */
+.dark select.input {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%237F8B83' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+.dark select option {
+  background: #151F1A;
+  color: #F1F3EE;
+}
+
+.dark .chip {
+  background: var(--bg-surface);
+  border-color: var(--border-line);
+  color: var(--text-main);
+}
+
+.dark .skeleton {
+  background: linear-gradient(90deg, #151F1A 25%, #1B2821 37%, #151F1A 63%);
+  background-size: 400% 100%;
+}
+
+.dark ::selection {
+  background: var(--soft-green);
+  color: var(--text-main);
+}
+
+.dark ::-webkit-scrollbar-thumb { background: #2A3831; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #3A4E44; }
+
+/* ── Page-level background for all routes ── */
+.dark #root {
+  background: var(--bg-main);
+  min-height: 100vh;
+}
+
+/* ============================================================
+   BASE LAYER
+   ============================================================ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.6;
+    font-size: 0.9375rem;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition:
+      background-color var(--dur-base) ease,
+      color var(--dur-base) ease,
+      border-color var(--dur-base) ease;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text-main);
+    transition: color var(--dur-base) ease;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background: var(--light-sage);
+    color: var(--text-main);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary-green);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #C9CFC9; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--sage-2); }
+}
+
+/* ============================================================
+   COMPONENT LAYER
+   ============================================================ */
+@layer components {
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    transition:
+      background-color var(--dur-base) ease,
+      border-color var(--dur-base) ease,
+      box-shadow var(--dur-base) ease,
+      color var(--dur-base) ease;
+  }
+
+  .card-hover {
+    transition:
+      box-shadow var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      background-color var(--dur-base) ease;
+  }
+  .card-hover:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+    border-color: var(--primary-green);
+  }
+
+  .card-interactive {
+    cursor: pointer;
+  }
+
+  /* ── Section headers ── */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--primary-green);
+    transition: color var(--dur-base) ease;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    transition: color var(--dur-base) ease;
+  }
+
+  .section-subtitle {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 60ch;
+    transition: color var(--dur-base) ease;
+  }
+
+  /* ── Form Controls ── */
+  .label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 0.375rem;
+    transition: color var(--dur-base) ease;
+  }
+
+  .input {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-line);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    transition:
+      border-color var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease,
+      background-color var(--dur-base) ease,
+      color var(--dur-base) ease;
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-green) 18%, transparent);
+  }
+  .input::placeholder {
+    color: var(--text-muted);
+  }
+  .input:hover:not(:focus) {
+    border-color: var(--primary-green);
+  }
+  .input.is-invalid {
+    border-color: var(--danger);
+  }
+
+  .hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.375rem;
+  }
+
+  .error-text {
+    font-size: 0.75rem;
+    color: var(--danger);
+    margin-top: 0.375rem;
+    font-weight: 500;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid var(--border-line);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    transition:
+      background-color var(--dur-base) ease,
+      border-color var(--dur-base) ease,
+      color var(--dur-base) ease;
+  }
+
+  /* ── Modal surface (portal) ── */
+  .modal-surface {
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-panel);
+    transition:
+      background-color var(--dur-base) ease,
+      border-color var(--dur-base) ease;
+  }
+}

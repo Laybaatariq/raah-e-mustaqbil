@@ -1,0 +1,120 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import LandingPage from './pages/LandingPage';
+import ServicesPage from './pages/ServicesPage';
+import HowItWorksPage from './pages/HowItWorksPage';
+import LoginPage from './pages/LoginPage';
+import SignUpPage from './pages/SignUpPage';
+import OnboardingPage from './pages/OnboardingPage';
+import StudentDashboard from './pages/StudentDashboard';
+import ProfilePage from './pages/ProfilePage';
+import AgentResultsPage from './pages/AgentResultsPage';
+import AcademicPlannerPage from './pages/AcademicPlannerPage';
+import ScholarshipFinderPage from './pages/ScholarshipFinderPage';
+import SkillBuilderPage from './pages/SkillBuilderPage';
+import './App.css';
+
+function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Pages */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/how-it-works" element={<HowItWorksPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignUpPage />} />
+
+          {/* Protected Pages */}
+          <Route
+            path="/onboarding"
+            element={
+              <ProtectedRoute role="student">
+                <OnboardingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute role="student">
+                <StudentDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute role="student">
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/results/:agentId"
+            element={
+              <ProtectedRoute role="student">
+                <AgentResultsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/academic-planner"
+            element={
+              <ProtectedRoute role="student">
+                <AcademicPlannerPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/scholarship"
+            element={
+              <ProtectedRoute role="student">
+                <ScholarshipFinderPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/skill-builder"
+            element={
+              <ProtectedRoute role="student">
+                <SkillBuilderPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute role="admin">
+                <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'#0A1628',color:'#F8F9FA'}}>
+                  <div style={{textAlign:'center'}}>
+                    <h1 style={{fontFamily:'Poppins',fontSize:'2rem',marginBottom:'1rem'}}>Admin Dashboard</h1>
+                    <p style={{color:'rgba(248,249,250,0.5)'}}>Coming soon</p>
+                  </div>
+                </div>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/institution"
+            element={
+              <ProtectedRoute role="institution">
+                <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'#0A1628',color:'#F8F9FA'}}>
+                  <div style={{textAlign:'center'}}>
+                    <h1 style={{fontFamily:'Poppins',fontSize:'2rem',marginBottom:'1rem'}}>Institution Dashboard</h1>
+                    <p style={{color:'rgba(248,249,250,0.5)'}}>Coming soon</p>
+                  </div>
+                </div>
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
+export default App;
