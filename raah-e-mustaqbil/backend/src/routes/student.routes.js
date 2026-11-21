@@ -8,6 +8,11 @@ const router = Router();
 
 const list = z.array(z.string().trim().min(1).max(80)).max(30);
 
+const skillLevel = z.object({
+  name: z.string().trim().min(1).max(120),
+  level: z.number().min(0).max(100),
+});
+
 // Every field is optional so the profile can be filled in step by step (onboarding, then the profile page).
 // Unknown keys are dropped by zod, so the client cannot write fields we did not define.
 const profileSchema = z.object({
@@ -26,6 +31,7 @@ const profileSchema = z.object({
   careerGoals: list.optional(),
   skills: list.optional(),
   strengths: list.optional(),
+  skillLevels: z.array(skillLevel).max(60).optional(),
   budget: z.enum(['low', 'mid', 'high']).optional(),
   entryTest: z.string().trim().max(60).optional(),
 });

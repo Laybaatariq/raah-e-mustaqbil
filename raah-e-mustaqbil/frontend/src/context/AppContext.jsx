@@ -20,7 +20,7 @@ export function AppProvider({ children }) {
   const { user } = useAuth();
   const toast = useToast();
 
-  const [profile, setProfile] = useState(null);
+  const [storedProfile, setStoredProfile] = useState(null);
   const [saved, setSaved] = useState(savedDefaults);
   const [history, setHistory] = useState([]);
   const [reports, setReports] = useState([]);
@@ -29,19 +29,16 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     const boot = async () => {
-      const sessionUser = readJSON('user', null);
-      const storedProfile = readJSON('profile', null);
-      if (storedProfile) {
-        setProfile(
-          sessionUser ? { ...storedProfile, name: sessionUser.name, email: sessionUser.email } : storedProfile
-        );
+      const existing = readJSON('profile', null);
+      if (existing) {
+        setStoredProfile(existing);
       } else {
         try {
           const p = await studentService.getProfile();
-          setProfile(p);
+          setStoredProfile(p);
           localStorage.setItem('profile', JSON.stringify(p));
         } catch {
-          setProfile(null);
+          setStoredProfile(null);
         }
       }
       setSaved(readJSON('app.saved', savedDefaults));
@@ -53,18 +50,17 @@ export function AppProvider({ children }) {
     boot();
   }, []);
 
-  // Keep the profile's name and email in sync with the signed-in user.
-  // Needed because boot runs only once, so a login after page load would otherwise keep the old profile name.
-  useEffect(() => {
-    if (!user) return;
-    setProfile((prev) => {
-      if (!prev || (prev.name === user.name && prev.email === user.email)) return prev;
-      const next = { ...prev, name: user.name, email: user.email };
-      localStorage.setItem('profile', JSON.stringify(next));
-      return next;
-    });
-  }, [user]);
+  // The name and email always come from the signed-in user, never from a cached profile.
+  // Merging at render time means the order of loading does not matter.
+  const profile = useMemo(() => {
+    if (!storedProfile) return null;
+    if (!user) return storedProfile;
+    return { ...storedProfile, name: user.name, email: user.email };
+  }, [storedProfile, user]);
 
+  useEffect(() => {
+    if (ready) localStorage.setItem('profile', JSON.stringify(storedProfile));
+  }, [storedProfile, ready]);
   useEffect(() => {
     if (ready) localStorage.setItem('app.saved', JSON.stringify(saved));
   }, [saved, ready]);
@@ -80,11 +76,7 @@ export function AppProvider({ children }) {
 
   /* ---------- Profile ---------- */
   const updateProfile = useCallback((patch) => {
-    setProfile((prev) => {
-      const next = { ...(prev || {}), ...patch };
-      localStorage.setItem('profile', JSON.stringify(next));
-      return next;
-    });
+    setStoredProfile((prev) => ({ ...(prev || {}), ...patch }));
   }, []);
 
   const completion = useMemo(() => {
@@ -137,9 +129,7 @@ export function AppProvider({ children }) {
   }, []);
 
   const markNotificationRead = useCallback((id) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   }, []);
 
   const clearNotifications = useCallback(() => {

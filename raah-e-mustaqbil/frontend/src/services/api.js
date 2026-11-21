@@ -62,6 +62,7 @@ export const studentAPI = {
   getChecklist: () => api.get('/student/checklist'),
   submitFeedback: (data) => api.post('/student/feedback', data),
   getProgress: () => api.get('/student/progress'),
+    getSkillGap: (career) => api.get('/student/recommendations/skill-gap', { params: { career } }),
 };
 
 export const chatAPI = {
