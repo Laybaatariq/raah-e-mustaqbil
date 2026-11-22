@@ -1,12 +1,10 @@
 /**
- * App configuration.
- *
- * The frontend is fully runnable on demo data. When a real backend is available
- * (the Express API at /api via the Vite proxy), set `preferMock` to `false` and
- * services will call the real endpoints and only fall back to demo data on failure.
+ * Mode is set in frontend/.env.local:
+ *   VITE_USE_MOCK=false   -> live mode (backend)
+ *   VITE_USE_MOCK=true    -> demo mode (default if the variable is missing)
  */
 export const CONFIG = {
-  preferMock: true,
+  preferMock: import.meta.env.VITE_USE_MOCK !== 'false',
   mockDelay: 750,
   appName: 'Raah-e-Mustaqbil',
   tagline: 'Har Pakistani Student Ka Haq Hai Guidance',
@@ -14,3 +12,7 @@ export const CONFIG = {
 };
 
 export const isDemo = () => CONFIG.preferMock;
+
+if (import.meta.env.DEV) {
+  console.log('[config] VITE_USE_MOCK =', JSON.stringify(import.meta.env.VITE_USE_MOCK), '| preferMock =', CONFIG.preferMock);
+}

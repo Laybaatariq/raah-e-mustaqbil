@@ -2,14 +2,19 @@ import { studentAPI } from './api';
 import { CONFIG } from './config';
 import { mockDelay } from './mockClient';
 
-/**
- * Demo student profile used in development mode.
- * Real authenticated profile data replaces this when a backend is connected.
- */
+const readSessionUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem('user') || 'null');
+  } catch {
+    return null;
+  }
+};
+
+/** Demo student profile, used only when VITE_USE_MOCK is true. */
 export const demoProfile = {
   id: 'demo-student',
-  name: 'Malaika Asif',
-  email: 'malaika@example.com',
+  name: 'Demo Student',
+  email: 'student@example.com',
   role: 'student',
   educationLevel: 'University',
   currentStudy: 'BS Computer Science',
@@ -32,30 +37,30 @@ export const demoProfile = {
 export const studentService = {
   async getProfile() {
     if (!CONFIG.preferMock) {
-      try {
-        const { data } = await studentAPI.getProfile();
-        return { ...data, source: 'live' };
-      } catch {
-        /* fall through to demo */
-      }
+      // Live: errors are thrown, never replaced by demo data.
+      const { data } = await studentAPI.getProfile();
+      return { ...data, source: 'live' };
     }
     await mockDelay(500);
-    return { ...demoProfile, source: 'demo' };
+    const sessionUser = readSessionUser();
+    return {
+      ...demoProfile,
+      name: sessionUser?.name || demoProfile.name,
+      email: sessionUser?.email || demoProfile.email,
+      source: 'demo',
+    };
   },
 
   async updateProfile(payload) {
     if (!CONFIG.preferMock) {
-      try {
-        const { data } = await studentAPI.updateProfile(payload);
-        return { ...data, source: 'live' };
-      } catch {
-        /* fall through */
-      }
+      const { data } = await studentAPI.updateProfile(payload);
+      return { ...data, source: 'live' };
     }
     await mockDelay(600);
     return { ...demoProfile, ...payload, source: 'demo' };
   },
 
+  // Journey progress has no backend route yet, so it stays demo data in both modes.
   async getJourneyProgress() {
     await mockDelay(700);
     return {
