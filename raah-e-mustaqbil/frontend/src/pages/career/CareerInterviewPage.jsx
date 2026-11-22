@@ -23,12 +23,30 @@ export default function CareerInterviewPage() {
   const [loading, setLoading] = useState(true);
   const [advancing, setAdvancing] = useState(false);
 
+    const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
-    careerService.getQuestions().then(({ questions: q }) => {
-      setQuestions(q);
-      setLoading(false);
-    });
-  }, []);
+    let active = true;
+    setLoading(true);
+    setLoadError('');
+    careerService
+      .getQuestions()
+      .then(({ questions: q }) => {
+        if (active) setQuestions(q);
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.error('[interview] could not load questions:', err);
+        setLoadError(err?.response?.data?.error || err.message || 'We could not load the questions.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
 
   const q = questions[idx];
 
@@ -53,6 +71,20 @@ export default function CareerInterviewPage() {
   };
 
   if (loading) return <AppLayout><LoadingState label="Preparing your questions…" /></AppLayout>;
+
+    if (loadError) {
+    return (
+      <AppLayout>
+        <div className="flex flex-col items-center justify-center min-h-[50vh] text-center gap-4">
+          <h2 className="font-manrope font-bold text-lg text-[var(--text-main)]">We could not load the interview</h2>
+          <p className="text-sm text-[var(--text-secondary)] max-w-md">{loadError}</p>
+          <Button variant="primary" size="md" onClick={() => setAttempt((a) => a + 1)}>
+            Try again
+          </Button>
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>
