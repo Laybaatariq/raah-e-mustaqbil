@@ -21,6 +21,13 @@ const profileSchema = new Schema(
     careerGoals: list,
     skills: list,
     strengths: list,
+    // Self-rated skill levels (0-100) used by the skill gap analysis.
+    skillLevels: {
+      type: [{ _id: false, name: String, level: Number }],
+      default: [],
+    },
+    // Answers from the latest career interview. Used by the future simulator so its match matches the report.
+    careerAnswers: { type: Schema.Types.Mixed, default: null },
     budget: { type: String, enum: ['low', 'mid', 'high'] },
     entryTest: { type: String, trim: true, maxlength: 60 },
   },

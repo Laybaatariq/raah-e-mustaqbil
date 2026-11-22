@@ -1,0 +1,36 @@
+// Future career simulator content. Keys are career ids from mockCareers.js.
+export const futurePaths = {
+  'software-engineer': {
+    title: 'Software Engineering',
+    why: 'Your analytical strengths and interest in programming provide a strong foundation for scalable full-stack development.',
+    degree: 'BS Computer Science or BS Software Engineering (4 Years)',
+    accreditation: 'Accredited by HEC and NCEAC / PEC engineering bodies.',
+    skills: ['Python & JavaScript', 'React & Node.js', 'Data Structures & Algorithms', 'Relational Databases (SQL)', 'System Design'],
+    projects: ['Full-stack student portal', 'API Gateway service', 'Real-time collaborative workspace'],
+    fyp: 'Personalized Academic & Career Guidance Web System',
+    experience: '3-6 month software house internship in Lahore or Islamabad',
+    roles: ['Associate Software Engineer', 'Full Stack Developer', 'Backend Engineer', 'Systems Architect (5+ years)'],
+  },
+  'ai-engineer': {
+    title: 'AI Engineering & Machine Learning',
+    why: 'Strong mathematical aptitude and problem-solving skills match current demand for machine learning and LLM engineering in Pakistan.',
+    degree: 'BS Artificial Intelligence or BS Data Science (4 Years)',
+    accreditation: 'Accredited by HEC and NCEAC / PEC engineering bodies.',
+    skills: ['Python & PyTorch', 'Linear Algebra & Probability', 'Vector Databases & RAG', 'MLOps & Model Evaluation', 'Deep Learning'],
+    projects: ['Urdu OCR recognition model', 'Predictive crop yield analysis', 'RAG search engine for legal docs'],
+    fyp: 'Urdu Speech-to-Text Transcription & Summarization System',
+    experience: 'Research lab assistantship or machine learning engineering internship',
+    roles: ['Junior AI Specialist', 'Machine Learning Engineer', 'NLP Developer', 'AI Solutions Architect'],
+  },
+  'data-scientist': {
+    title: 'Data Science & Analytics',
+    why: 'Combines computational thinking with business statistics for high-impact decision intelligence.',
+    degree: 'BS Data Science or BS Economics & Mathematics (4 Years)',
+    accreditation: 'Accredited by HEC and NCEAC / PEC engineering bodies.',
+    skills: ['SQL & Data Warehousing', 'Pandas & Scientific Python', 'Tableau & PowerBI', 'Exploratory Data Analysis', 'Statistical Inference'],
+    projects: ['Retail sales forecasting pipeline', 'Customer churn analytics', 'Real-estate price predictor'],
+    fyp: 'National Education Outcome & Merit Analytics Platform',
+    experience: 'Data analyst internship in telecom or fintech',
+    roles: ['Data Analyst', 'BI Specialist', 'Junior Data Scientist', 'Analytics Lead'],
+  },
+};

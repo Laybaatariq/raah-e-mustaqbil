@@ -7,6 +7,7 @@ import { env } from './config/env.js';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import authRouter, { registerRoute } from './routes/auth.routes.js';
+import recommendationRouter from './routes/recommendation.routes.js';
 import studentRouter from './routes/student.routes.js';
 
 const app = express();
@@ -18,7 +19,7 @@ app.use(helmet());
 app.use(
   cors({
     origin: env.CLIENT_URL.split(',').map((s) => s.trim()),
-    credentials: false, // we send tokens in the Authorization header, not cookies
+    credentials: false, // tokens go in the Authorization header, not cookies
   })
 );
 app.use(express.json({ limit: '100kb' }));
@@ -38,6 +39,7 @@ app.use('/api/auth', authRouter);
 // The frontend currently posts sign-ups here, so keep this alias until it is switched to /api/auth/register.
 app.post('/api/student/register', ...registerRoute);
 
+app.use('/api/student/recommendations', requireAuth, recommendationRouter);
 app.use('/api/student', requireAuth, studentRouter);
 
 app.use(notFound);
