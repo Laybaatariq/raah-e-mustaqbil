@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "seed": "node src/seed/seed.js"
+    "seed": "node src/seed/seed.js",
+    "test:unit": "node --test test/careerScoring.test.js test/skillGap.test.js",
+    "test": "node --test test/careerScoring.test.js test/skillGap.test.js test/career.api.test.js"
   },
   "engines": { "node": ">=18.11" },
   "dependencies": {
