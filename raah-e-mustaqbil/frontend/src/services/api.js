@@ -57,6 +57,7 @@ export const studentAPI = {
 
   getCareerQuestions: () => api.get('/student/recommendations/career/questions'),
   getCareerRecos: (answers) => api.post('/student/recommendations/career', answers),
+  getCareerHistory: () => api.get('/student/recommendations/career/history'),
 
   getSkillGap: (career) => api.get('/student/recommendations/skill-gap', { params: { career } }),
 

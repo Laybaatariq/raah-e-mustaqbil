@@ -64,6 +64,7 @@ export default function FutureSimulatorPage() {
   const [compareDetail, setCompareDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
+  // 1. Option cards
   useEffect(() => {
     futureSimulatorService
       .getOptions()
@@ -79,6 +80,7 @@ export default function FutureSimulatorPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  // 2. Journey for the selected card
   useEffect(() => {
     if (!selectedId) return;
     let active = true;
@@ -101,6 +103,7 @@ export default function FutureSimulatorPage() {
     };
   }, [selectedId]);
 
+  // 3. Comparison journey, only while comparing
   useEffect(() => {
     if (!isComparing || !compareId) return;
     let active = true;
@@ -153,6 +156,7 @@ export default function FutureSimulatorPage() {
 
       {loading && <p className="text-sm text-[var(--text-muted)] mb-6">Loading your options…</p>}
 
+      {/* Option cards */}
       {!loading && options.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
           {options.map((p) => {
@@ -184,6 +188,7 @@ export default function FutureSimulatorPage() {
         </div>
       )}
 
+      {/* Comparison */}
       {isComparing && canCompare && (
         <div className="card p-6 mb-7">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-line)]">
@@ -209,6 +214,7 @@ export default function FutureSimulatorPage() {
         </div>
       )}
 
+      {/* Journey */}
       <div className="card p-6 sm:p-8">
         <div className="pb-4 mb-6 border-b border-[var(--border-line)] flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -247,6 +253,17 @@ export default function FutureSimulatorPage() {
               )}
             </div>
 
+            {detail.narrative && (
+              <div className="mb-6 p-4 rounded-xl border border-[var(--border-line)] text-sm text-[var(--text-main)] leading-relaxed">
+                {detail.narrative}
+                {detail.aiNarrated && (
+                  <span className="block mt-2 text-[10px] font-bold uppercase tracking-wider text-[var(--primary-green,#536B5B)]">
+                    Personalised with AI
+                  </span>
+                )}
+              </div>
+            )}
+
             <div className="relative pl-6 sm:pl-8 space-y-8 before:absolute before:left-[11px] sm:before:left-[15px] before:top-3 before:bottom-3 before:w-0.5 before:bg-[var(--primary-green,#536B5B)]/30">
               {detail.milestones.map((m, i) => (
                 <div key={m.label} className="relative">
@@ -260,6 +277,9 @@ export default function FutureSimulatorPage() {
                       <Chips items={m.detail.split('→').map((s) => s.trim())} />
                     ) : (
                       <p className="text-xs text-[var(--text-secondary)] mt-1">{m.detail}</p>
+                    )}
+                    {m.note && (
+                      <p className="text-xs text-[var(--primary-green,#536B5B)] mt-1.5 italic">{m.note}</p>
                     )}
                   </div>
                 </div>

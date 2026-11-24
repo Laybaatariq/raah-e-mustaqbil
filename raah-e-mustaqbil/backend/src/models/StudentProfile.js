@@ -28,6 +28,19 @@ const profileSchema = new Schema(
     },
     // Answers from the latest career interview. Used by the future simulator so its match matches the report.
     careerAnswers: { type: Schema.Types.Mixed, default: null },
+        // Past interviews, oldest first, capped at 10.
+    careerHistory: {
+      type: [
+        {
+          createdAt: Date,
+          answers: Schema.Types.Mixed,
+          topId: String,
+          topTitle: String,
+          topMatch: Number,
+        },
+      ],
+      default: [],
+    },
     budget: { type: String, enum: ['low', 'mid', 'high'] },
     entryTest: { type: String, trim: true, maxlength: 60 },
   },

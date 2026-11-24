@@ -1,5 +1,6 @@
-// Fit-based scoring. The answers decide the ranking; the career's base match is only a small tie-breaker.
-// Keep this in sync with frontend/src/services/careerService.js (scoreCareer).
+// Fit-based scoring. Answers decide the ranking; base match is only a small tie-breaker.
+// This file is copied to frontend/src/services by "npm run sync:scoring". Edit it here only.
+import { FUTURE_OPTIONS, HOBBIES, SUBJECTS, WORK_TYPES, normalizeAnswers } from './answerKeys.js';
 
 const WORK_TYPE_MAP = {
   'Building and creating things': ['Technology', 'Engineering', 'Design'],
@@ -12,12 +13,13 @@ const WORK_TYPE_MAP = {
 
 const SUBJECT_MAP = {
   Mathematics: ['Technology', 'Engineering', 'Analytics', 'Finance'],
-  'Computer Science': ['Technology', 'Design'],
   Physics: ['Engineering', 'Technology'],
   Chemistry: ['Healthcare'],
   Biology: ['Healthcare'],
+  'Computer Science': ['Technology', 'Design'],
   Economics: ['Business', 'Analytics', 'Finance'],
   'Business Studies': ['Business', 'Finance'],
+  English: [],
   'Arts & Design': ['Design', 'Arts'],
   Psychology: ['Healthcare', 'Education'],
 };
@@ -30,58 +32,67 @@ const FUTURE_MAP = {
   'A stable career with clear growth': ['Finance', 'Healthcare', 'Engineering'],
 };
 
-// Largest total bonus a career can earn from the answers. Points are turned into a 0-100 fit with this.
 const MAX_FIT_POINTS = 30;
 const FIT_WEIGHT = 0.85;
 const BASE_WEIGHT = 0.15;
 
+// Keep the maps in step with the lists in answerKeys.js.
+void SUBJECTS; void WORK_TYPES; void HOBBIES; void FUTURE_OPTIONS;
+
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
-const hasAnyAnswer = (answers) =>
-  Object.values(answers).some((v) => (Array.isArray(v) ? v.length > 0 : Boolean(v)));
+/** Explicit tags from the career's field: "Technology & Analytics" -> ["Technology", "Analytics"]. */
+export const tagsOf = (career) =>
+  String(career.field || '')
+    .split(/[&,/]/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+const hasAnyAnswer = (a) =>
+  Object.values(a).some((v) => (Array.isArray(v) ? v.length > 0 : Boolean(v)));
 
 /**
  * @param {{ field: string, match?: number, baseMatch?: number }} career
- * @param {object} answers validated answers
+ * @param {object} rawAnswers interview answers (any label wording)
  * @returns {{ score: number, fit: number, reasons: string[] }}
  */
-export function scoreCareer(career, answers = {}) {
-  const field = career.field || '';
-  const hit = (list = []) => list.some((f) => field.includes(f));
+export function scoreCareer(career, rawAnswers = {}) {
+  const a = normalizeAnswers(rawAnswers);
+  const tags = tagsOf(career);
+  const has = (list = []) => list.some((t) => tags.includes(t));
   const reasons = [];
   let points = 0;
 
-  const matchedSubjects = (answers.subjects || []).filter((s) => hit(SUBJECT_MAP[s]));
+  const matchedSubjects = a.subjects.filter((s) => has(SUBJECT_MAP[s]));
   if (matchedSubjects.length) {
     points += 4 * matchedSubjects.length;
     reasons.push(`You enjoy ${matchedSubjects.join(', ')}, which connect to this field.`);
   }
 
-  if (answers.work && hit(WORK_TYPE_MAP[answers.work])) {
+  if (a.work && has(WORK_TYPE_MAP[a.work])) {
     points += 6;
-    reasons.push(`You are interested in work that involves ${answers.work.toLowerCase()}.`);
+    reasons.push(`You are interested in work that involves ${a.work.toLowerCase()}.`);
   }
 
-  const outside = answers.outside || [];
-  if (outside.includes('Coding & technology') && hit(['Technology'])) {
+  if (a.outside.includes('Coding & technology') && has(['Technology'])) {
     points += 3;
     reasons.push('Your interest in coding and technology lines up with this career.');
   }
-  if ((outside.includes('Art & design') || outside.includes('Gaming')) && hit(['Design'])) {
+  if ((a.outside.includes('Art & design') || a.outside.includes('Gaming')) && has(['Design'])) {
     points += 3;
     reasons.push('Your creative hobbies match the design side of this career.');
   }
 
-  if (answers.future && hit(FUTURE_MAP[answers.future])) {
+  if (a.future && has(FUTURE_MAP[a.future])) {
     points += 3;
     reasons.push('It fits the future you described.');
   }
 
-  if (answers.results?.startsWith('Excellent')) points += 2;
-  if (answers.results?.startsWith('Average') || answers.results === 'Working to improve') points -= 3;
+  if (a.results === 'excellent') points += 2;
+  if (a.results === 'average' || a.results === 'improving') points -= 3;
 
-  // No answers at all: stay neutral, so the base match alone does not decide.
-  const fit = hasAnyAnswer(answers) ? clamp(Math.round((points / MAX_FIT_POINTS) * 100), 0, 100) : 50;
+  // No usable answers: stay neutral, so the base match alone does not decide.
+  const fit = hasAnyAnswer(a) ? clamp(Math.round((points / MAX_FIT_POINTS) * 100), 0, 100) : 50;
   const base = Number(career.match ?? career.baseMatch ?? 60);
   const score = clamp(Math.round(FIT_WEIGHT * fit + BASE_WEIGHT * base), 40, 98);
 
