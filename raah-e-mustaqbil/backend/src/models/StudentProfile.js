@@ -26,9 +26,9 @@ const profileSchema = new Schema(
       type: [{ _id: false, name: String, level: Number }],
       default: [],
     },
-    // Answers from the latest career interview. Used by the future simulator so its match matches the report.
+    // Answers from the latest career interview. Used by the future simulator.
     careerAnswers: { type: Schema.Types.Mixed, default: null },
-        // Past interviews, oldest first, capped at 10.
+    // Past interviews, oldest first, capped at 10.
     careerHistory: {
       type: [
         {
@@ -41,6 +41,8 @@ const profileSchema = new Schema(
       ],
       default: [],
     },
+    // The career the student chose as their target. Skill gap and simulator use this when set.
+    targetCareerId: { type: String, default: null },
     budget: { type: String, enum: ['low', 'mid', 'high'] },
     entryTest: { type: String, trim: true, maxlength: 60 },
   },

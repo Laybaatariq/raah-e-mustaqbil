@@ -8,11 +8,13 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed": "node src/seed/seed.js",
+    "sync:scoring": "node scripts/syncScoring.js",
     "test:unit": "node --test test/careerScoring.test.js test/skillGap.test.js",
-    "test": "node --test test/careerScoring.test.js test/skillGap.test.js test/career.api.test.js",
-    "sync:scoring": "node scripts/syncScoring.js"
+    "test": "node --test test/careerScoring.test.js test/skillGap.test.js test/career.api.test.js"
   },
-  "engines": { "node": ">=18.11" },
+  "engines": {
+    "node": ">=18.11"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",

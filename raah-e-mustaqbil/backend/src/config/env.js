@@ -11,7 +11,6 @@ export const env = {
   CLIENT_URL: process.env.CLIENT_URL || 'http://localhost:3000',
   BCRYPT_ROUNDS: Number(process.env.BCRYPT_ROUNDS) || 10,
   AUTH_RATE_LIMIT: Number(process.env.AUTH_RATE_LIMIT) || 30,
-  // Optional. Without a key the app still works, using rule-based explanations.
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
   GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
   LLM_TIMEOUT_MS: Number(process.env.LLM_TIMEOUT_MS) || 15000,
