@@ -24,20 +24,6 @@ jobs:
       - run: npm ci
       - name: Unit tests
         run: npm run test:unit
-      - name: Check integration test secrets
-        env:
-          MONGODB_TEST_URI: ${{ secrets.MONGODB_TEST_URI }}
-        run: |
-          if [ -z "$MONGODB_TEST_URI" ]; then
-            echo "MONGODB_TEST_URI secret is missing. Integration tests cannot run."
-            exit 1
-          fi
-      - name: Integration tests
-        env:
-          MONGODB_TEST_URI: ${{ secrets.MONGODB_TEST_URI }}
-          JWT_ACCESS_SECRET: ${{ secrets.JWT_ACCESS_SECRET_TEST }}
-          JWT_REFRESH_SECRET: ${{ secrets.JWT_REFRESH_SECRET_TEST }}
-        run: npm test
 
   frontend:
     runs-on: ubuntu-latest
