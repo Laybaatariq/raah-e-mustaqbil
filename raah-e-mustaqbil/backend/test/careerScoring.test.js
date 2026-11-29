@@ -11,39 +11,41 @@ const TECH_ANSWERS = {
   future: 'Working abroad with global opportunities',
 };
 
-test('no answers returns the base match unchanged', () => {
-  assert.equal(scoreCareer(tech, {}).score, 70);
+test('no answers stays neutral (fit 50), so the base only nudges the score', () => {
+  // 0.85 * 50 + 0.15 * 70 = 52.5 -> 53
+  assert.equal(scoreCareer(tech, {}).score, 53);
 });
 
-test('full tech answers add every rule once', () => {
-  // subjects +4 +4, work +6, coding hobby +3, future +3, Excellent +2 = +22
+test('full tech answers give 22 points, fit 73, score 73', () => {
+  // subjects +8, work +6, coding +3, future +3, Excellent +2 = 22 -> fit 73
+  // 0.85 * 73 + 0.15 * 70 = 72.55 -> 73
   const { score, reasons } = scoreCareer(tech, TECH_ANSWERS);
-  assert.equal(score, 92);
-  assert.ok(reasons.length >= 4, 'one reason per rule that fired');
+  assert.equal(score, 73);
+  assert.equal(reasons.length, 4);
 });
 
-test('Average and "Working to improve" both subtract 3', () => {
+test('a career outside the answers gets a low fit, whatever its base match', () => {
+  const doctorBase = { field: 'Healthcare', match: 99 };
+  const { fit } = scoreCareer(doctorBase, { subjects: ['Mathematics'], work: 'Building and creating things' });
+  assert.equal(fit, 0);
+});
+
+test('Average and "Working to improve" give the same result', () => {
   const arts = { field: 'Arts', match: 60 };
-  assert.equal(scoreCareer(arts, { results: 'Average (55% – 65%)' }).score, 57);
-  assert.equal(scoreCareer(arts, { results: 'Working to improve' }).score, 57);
+  assert.equal(
+    scoreCareer(arts, { results: 'Average (55% – 65%)' }).score,
+    scoreCareer(arts, { results: 'Working to improve' }).score
+  );
 });
 
-test('score never drops below 40', () => {
-  const weak = { field: 'Arts', match: 10 };
-  assert.equal(scoreCareer(weak, { results: 'Average (55% – 65%)' }).score, 40);
+test('a higher base match alone does not beat a better fit', () => {
+  const strongBase = { field: 'Arts', match: 94 };
+  const goodFit = { field: 'Healthcare', match: 72 };
+  const answers = { subjects: ['Chemistry', 'Biology'], work: 'Helping people directly' };
+  assert.ok(scoreCareer(goodFit, answers).score > scoreCareer(strongBase, answers).score);
 });
 
-test('score never goes above 98', () => {
-  const strong = { field: 'Technology', match: 99 };
-  assert.equal(scoreCareer(strong, TECH_ANSWERS).score, 98);
-});
-
-test('unmapped subjects and unknown answers add nothing', () => {
-  const { score } = scoreCareer(tech, { subjects: ['English', 'Gardening'], results: 'Unknown' });
-  assert.equal(score, 70);
-});
-
-test('future answer only counts when the career field matches', () => {
-  const arts = { field: 'Arts', match: 60 };
-  assert.equal(scoreCareer(arts, { future: 'Working abroad with global opportunities' }).score, 60);
+test('unmapped subjects and unknown answers add nothing to fit', () => {
+  const { fit } = scoreCareer(tech, { subjects: ['English', 'Gardening'], results: 'Unknown' });
+  assert.equal(fit, 0);
 });

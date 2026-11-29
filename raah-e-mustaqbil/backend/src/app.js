@@ -8,6 +8,7 @@ import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import authRouter, { registerRoute } from './routes/auth.routes.js';
 import recommendationRouter from './routes/recommendation.routes.js';
+import universityRouter from './routes/university.routes.js';
 import studentRouter from './routes/student.routes.js';
 
 const app = express();
@@ -40,6 +41,7 @@ app.use('/api/auth', authRouter);
 app.post('/api/student/register', ...registerRoute);
 
 app.use('/api/student/recommendations', requireAuth, recommendationRouter);
+app.use('/api/student/universities', requireAuth, universityRouter);
 app.use('/api/student', requireAuth, studentRouter);
 
 app.use(notFound);
