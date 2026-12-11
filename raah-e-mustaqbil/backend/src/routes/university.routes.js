@@ -89,7 +89,7 @@ router.post(
 );
 
 // GET /api/student/universities/programs?career=software-engineer
-// Live web search for universities that offer the career's degree. Kept separate from the curated list.
+// Live web search for universities offering the career's degree. Kept separate from the curated list.
 router.get(
   '/programs',
   searchLimiter,
@@ -101,7 +101,11 @@ router.get(
     }
 
     const result = await findProgramOffers(keyword);
-    res.json({ ...result, careerId: req.query.career, disclaimer: 'Verify admission details on the university website before applying.' });
+    res.json({
+      ...result,
+      careerId: req.query.career,
+      disclaimer: 'Verify admission details on the university website before applying.',
+    });
   })
 );
 

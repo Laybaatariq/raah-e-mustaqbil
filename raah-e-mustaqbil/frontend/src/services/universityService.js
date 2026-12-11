@@ -21,7 +21,8 @@ function computeMatch(uni, prefs) {
 
   const field = prefs.field || '';
   if (field) {
-    const fieldHit = uni.field.toLowerCase().includes(field.toLowerCase()) ||
+    const fieldHit =
+      uni.field.toLowerCase().includes(field.toLowerCase()) ||
       uni.programs.some((p) => p.toLowerCase().includes(field.toLowerCase()));
     if (fieldHit) match += 5;
     else match -= 6;
@@ -34,6 +35,10 @@ function computeMatch(uni, prefs) {
 
 export const universityService = {
   async getQuestionnaire() {
+    if (!CONFIG.preferMock) {
+      const { data } = await studentAPI.getUniversityOptions();
+      return { ...data, source: 'live' };
+    }
     await mockDelay(300);
     return {
       fields: universityFields,
@@ -47,12 +52,9 @@ export const universityService = {
 
   async getResults(prefs = {}) {
     if (!CONFIG.preferMock) {
-      try {
-        const { data } = await studentAPI.getUniversityRecos(prefs);
-        return { ...data, source: 'live' };
-      } catch {
-        /* fall through to demo */
-      }
+      // Live: errors are thrown so the page can show them.
+      const { data } = await studentAPI.getUniversityRecos(prefs);
+      return { ...data, source: 'live' };
     }
 
     await mockDelay(1600);
@@ -61,7 +63,8 @@ export const universityService = {
     const field = prefs.field || '';
     if (field) {
       list = list.filter(
-        (u) => u.field.toLowerCase().includes(field.toLowerCase()) ||
+        (u) =>
+          u.field.toLowerCase().includes(field.toLowerCase()) ||
           u.programs.some((p) => p.toLowerCase().includes(field.toLowerCase()))
       );
     }
@@ -77,7 +80,12 @@ export const universityService = {
   },
 
   async getUniversityById(id) {
+    if (!CONFIG.preferMock) {
+      const { data } = await studentAPI.getUniversityById(id);
+      return { ...data, source: 'live' };
+    }
     await mockDelay(300);
-    return universities.find((u) => u.id === id) || null;
+    const u = universities.find((x) => x.id === id);
+    return u ? { ...u, match: computeMatch(u, {}), source: 'demo' } : null;
   },
 };

@@ -2,45 +2,106 @@ import { z } from 'zod';
 import { cacheKey, getCached, setCached } from './aiCache.js';
 import { generateJSON, llmEnabled } from './llm.js';
 
-const SERP_URL = 'https://serpapi.com/search.json';
-const norm = (s) => String(s || '').toLowerCase();
+const norm = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const includesText = (text, part) => norm(text).includes(norm(part));
 
 const offersSchema = z.object({
   offers: z
-    .array(
-      z.object({
-        university: z.string().max(160),
-        sourceIndex: z.number().int().min(0),
-      })
-    )
+    .array(z.object({ university: z.string().max(160), sourceIndex: z.number().int().min(0) }))
     .max(20),
 });
 
-/** Google results through SerpAPI. Returns null when the key is not set. */
-async function searchWeb(query) {
-  if (!process.env.SERPAPI_KEY) return null;
+// ---------- Search: Serper (Google results) ----------
 
-  const url = new URL(SERP_URL);
-  url.search = new URLSearchParams({
-    engine: 'google',
-    q: query,
-    num: '8',
-    gl: 'pk',
-    hl: 'en',
-    api_key: process.env.SERPAPI_KEY,
-  }).toString();
+/** Returns [{ title, snippet, link }], or null when SERPER_API_KEY is not set. */
+async function searchSerper(query) {
+  if (!process.env.SERPER_API_KEY) return null;
 
-  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`SerpAPI responded with HTTP ${res.status}`);
+  const res = await fetch('https://google.serper.dev/search', {
+    method: 'POST',
+    headers: { 'X-API-KEY': process.env.SERPER_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: query, gl: 'pk', hl: 'en', num: 8 }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`Serper responded with HTTP ${res.status}`);
 
   const body = await res.json();
-  return (body.organic_results || [])
-    .slice(0, 8)
+  return (body.organic || [])
     .map((r) => ({ title: r.title || '', snippet: r.snippet || '', link: r.link || '' }))
     .filter((r) => r.link);
 }
 
-/** Gemini reads the snippets and names universities. It may only use the numbered sources. */
+// ---------- University directory (Wikidata, free, no key) ----------
+
+const DIRECTORY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const SPARQL = `SELECT ?uni ?uniLabel ?website WHERE {
+  ?uni wdt:P31/wdt:P279* wd:Q3918 ; wdt:P17 wd:Q843 .
+  OPTIONAL { ?uni wdt:P856 ?website . }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en" . }
+} LIMIT 300`;
+
+let directory = { at: 0, items: [] };
+let directoryLoading = null;
+
+async function fetchDirectory() {
+  const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(SPARQL)}`;
+  const res = await fetch(url, {
+    headers: {
+      Accept: 'application/sparql-results+json',
+      'User-Agent': 'raah-e-mustaqbil/1.0 (student guidance app)',
+    },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`Wikidata responded with HTTP ${res.status}`);
+
+  const body = await res.json();
+  return body.results.bindings
+    .map((b) => ({ name: b.uniLabel?.value || '', website: b.website?.value || null }))
+    .filter((u) => u.name && !/^Q\d+$/.test(u.name))
+    .map((u) => ({ ...u, key: norm(u.name) }));
+}
+
+/** Directory list, cached for 7 days. On failure returns the last good list (maybe empty). */
+export async function getDirectory() {
+  if (directory.items.length && Date.now() - directory.at < DIRECTORY_TTL_MS) return directory.items;
+
+  if (!directoryLoading) {
+    directoryLoading = fetchDirectory()
+      .then((items) => {
+        directory = { at: Date.now(), items };
+        return items;
+      })
+      .catch((err) => {
+        console.warn('University directory unavailable:', err.message);
+        return directory.items;
+      })
+      .finally(() => {
+        directoryLoading = null;
+      });
+  }
+  return directoryLoading;
+}
+
+/** Exact match, or a long-enough partial match. Short names are never matched partially. */
+export function matchDirectory(name, items) {
+  const k = norm(name);
+  if (!k) return null;
+  return (
+    items.find((u) => u.key === k) ||
+    items.find((u) => Math.min(k.length, u.key.length) >= 12 && (u.key.includes(k) || k.includes(u.key))) ||
+    null
+  );
+}
+
+// ---------- Extraction (Gemini reads the snippets) ----------
+
 async function extractOffers(keyword, sources) {
   const prompt = `You extract university admission information from search snippets.
 
@@ -57,47 +118,63 @@ ${sources.map((s, i) => `[${i}] ${s.title} | ${s.snippet}`).join('\n')}`;
   return offersSchema.parse(raw).offers;
 }
 
-/** An offer is kept only if its university name and the program keyword really appear in the cited snippet. */
+// ---------- Verification ----------
+
+/** The name and the program keyword must both appear in the cited snippet. */
 function isVerified(offer, sources, keyword) {
   const src = sources[offer.sourceIndex];
-  if (!src) return false;
-  const text = norm(`${src.title} ${src.snippet}`);
-  return text.includes(norm(offer.university)) && text.includes(norm(keyword));
+  if (!src || !src.link) return false;
+  const text = `${src.title} ${src.snippet}`;
+  return includesText(text, offer.university) && includesText(text, keyword);
 }
 
+// ---------- Main ----------
+
 /**
- * Finds universities that offer a program, from live web results.
- * Status: 'unavailable' (no key), 'ok'. Offers are verified against their snippets.
+ * Finds universities that offer a program.
+ * status: 'unavailable' when SERPER_API_KEY is not set.
+ * directoryChecked: true when the Wikidata list was available for verification.
  */
 export async function findProgramOffers(keyword) {
   const key = cacheKey('program', keyword);
   const cached = getCached(key);
   if (cached) return cached;
 
-  const sources = await searchWeb(`${keyword} admission Pakistan universities`);
+  const sources = await searchSerper(`${keyword} admission Pakistan universities`);
   if (!sources) {
     return { status: 'unavailable', message: 'Live search is not configured.', keyword, offers: [], sources: [] };
   }
 
-  let offers = [];
+  const dir = await getDirectory();
+  const directoryChecked = dir.length > 0;
+  const offers = [];
+
   if (llmEnabled() && sources.length) {
     try {
       const extracted = await extractOffers(keyword, sources);
       const seen = new Set();
-      offers = extracted
-        .filter((o) => isVerified(o, sources, keyword))
-        .filter((o) => {
-          const k = norm(o.university);
-          if (seen.has(k)) return false;
-          seen.add(k);
-          return true;
-        })
-        .map((o) => ({
-          university: o.university,
+
+      for (const o of extracted) {
+        if (!isVerified(o, sources, keyword)) continue;
+
+        const entry = directoryChecked ? matchDirectory(o.university, dir) : null;
+        if (directoryChecked && !entry) continue; // not a known university
+
+        const name = entry ? entry.name : o.university;
+        const k = norm(name);
+        if (seen.has(k)) continue;
+        seen.add(k);
+
+        const src = sources[o.sourceIndex];
+        offers.push({
+          university: name,
           program: keyword,
-          url: sources[o.sourceIndex].link,
-          snippet: sources[o.sourceIndex].snippet,
-        }));
+          url: src.link,
+          website: entry?.website || null,
+          snippet: src.snippet,
+          directoryVerified: Boolean(entry),
+        });
+      }
     } catch (err) {
       console.warn('Program offers extraction skipped:', err.message);
     }
@@ -107,8 +184,8 @@ export async function findProgramOffers(keyword) {
     status: 'ok',
     keyword,
     checkedAt: new Date().toISOString(),
+    directoryChecked,
     offers,
-    // Always returned, so the student can open the sources even when no offer was verified.
     sources: sources.map(({ title, link }) => ({ title, link })),
   };
 

@@ -19,8 +19,8 @@ const inBudget = (fee, budget) => {
 const fieldHit = (u, field) => includesCI(u.field, field) || u.programs.some((p) => includesCI(p, field));
 
 /**
- * Degree names a career needs, taken from the future simulator's content.
- * Example: "BS Computer Science or BS Software Engineering (4 Years)" -> ["BS Computer Science", "BS Software Engineering"]
+ * Degree names a career needs, from the future simulator's content.
+ * "BS Computer Science or BS Software Engineering (4 Years)" -> ["BS Computer Science", "BS Software Engineering"]
  */
 export function programKeywords(careerId) {
   const path = futurePaths[careerId];
@@ -33,7 +33,7 @@ export function programKeywords(careerId) {
 }
 
 /**
- * Filters and ranks universities. Scoring rules are the same as the frontend demo.
+ * Filters and ranks universities. Scoring rules match the frontend demo.
  * @param {Array} docs university documents
  * @param {{aggregate?: number, field?: string, city?: string, budget?: string}} prefs
  * @param {string[]} keywords degree names from programKeywords()
@@ -73,11 +73,16 @@ export function matchUniversities(docs, prefs = {}, keywords = []) {
         shortName: u.shortName,
         name: u.name,
         city: u.city,
+        province: u.province,
         type: u.type,
         field: u.field,
         tier: u.tier,
         fee: u.fee,
+        blurb: u.blurb,
+        programs: u.programs,
+        entryTests: u.entryTests,
         deadline: u.deadline,
+        aggregate: u.aggregate,
         previousMerit: u.previousMerit,
         match: clamp(Math.round(match), 45, 98),
         eligible,
