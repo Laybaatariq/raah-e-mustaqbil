@@ -65,9 +65,11 @@ export const studentAPI = {
     api.get('/student/recommendations/future-simulator', { params: career ? { career } : {} }),
 
   getUniversityOptions: () => api.get('/student/universities/options'),
+  getUniversityOptions: () => api.get('/student/universities/options'),
   getUniversityRecos: (prefs) => api.post('/student/universities/match', prefs),
   getUniversityById: (id) => api.get(`/student/universities/${id}`),
-    getProgramOffers: (career) => api.get('/student/universities/programs', { params: { career } }),
+  getUniversityById: (id) => api.get(`/student/universities/${id}`),
+  getProgramOffers: (career) => api.get('/student/universities/programs', { params: { career } }),
   getShortlist: () => api.get('/student/shortlist'),
   addShortlist: (data) => api.post('/student/shortlist', data),
   removeShortlist: (id) => api.delete(`/student/shortlist/${id}`),
