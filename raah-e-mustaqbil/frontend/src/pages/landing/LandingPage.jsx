@@ -3,10 +3,9 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import PublicLayout from '../../components/layout/PublicLayout';
 import Button from '../../components/ui/Button';
-import HeroPath from '../../components/path/HeroPath';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Compass, GraduationCap, FlaskConical, Briefcase, ArrowRight, MapPin, Calendar, Check, BookOpen, TrendingUp
+  Compass, GraduationCap, FlaskConical, Briefcase, ArrowRight, MapPin, Calendar, Check, BookOpen
 } from '../../components/ui/icons';
 
 /* ─── 1. Academic Stages ────────────────────────────────── */
@@ -64,7 +63,6 @@ const tools = [
     title: 'Career Discovery Agent',
     description: 'Understand what careers truly fit your natural strengths and interests.',
     sub: 'Guided interview mapped to Pakistani industry market demands.',
-    to: '/career',
   },
   {
     step: '02',
@@ -73,7 +71,6 @@ const tools = [
     title: 'University Match Agent',
     description: 'Calculate where you qualify based on intermediate marks and entry tests.',
     sub: 'Merit formulas and closing cutoffs for 50+ Pakistani universities.',
-    to: '/universities',
   },
   {
     step: '03',
@@ -82,7 +79,6 @@ const tools = [
     title: 'FYP Studio Agent',
     description: 'Turn your project concept into an approved thesis proposal and roadmap.',
     sub: 'Methodology, chapter scaffolding, and defense preparation.',
-    to: '/fyp/studio',
   },
   {
     step: '04',
@@ -91,7 +87,6 @@ const tools = [
     title: 'Job Hunter Agent',
     description: 'Aggregates verified jobs across Pakistan and matches your skill profile.',
     sub: 'Multi-platform search for fresh graduates and internships.',
-    to: '/jobs',
   },
 ];
 
@@ -127,14 +122,14 @@ function SectionHeading({ kicker, title, subtitle, align = 'center' }) {
 
 export default function LandingPage() {
   const { isAuthenticated } = useAuth();
-  const target = isAuthenticated ? '/dashboard' : '/register';
+  // Only landing + auth pages are live right now, so signed-in users stay on "/".
+  const target = isAuthenticated ? '/' : '/register';
 
   return (
     <PublicLayout>
 
       {/* ========================================================
-          1. HERO SECTION: "What can this platform do for me?"
-          Bg: #F7F5EF (Light) / #0D1713 (Dark)
+          1. HERO SECTION
           ======================================================== */}
       <section className="relative overflow-hidden pt-6 lg:pt-10 bg-[var(--bg-main)]">
         <div
@@ -142,7 +137,7 @@ export default function LandingPage() {
           aria-hidden="true"
           style={{ background: 'linear-gradient(180deg, var(--light-sage) 0%, transparent 100%)' }}
         />
-        
+
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 lg:pt-20 pb-16 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
 
@@ -218,14 +213,18 @@ export default function LandingPage() {
               </motion.div>
             </div>
 
-            {/* Right Hero Visual (6 cols) */}
+            {/* Right Hero Visual (6 cols) — simple image replaces the removed HeroPath component */}
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2, duration: 0.5 }}
               className="lg:col-span-6 relative w-full"
             >
-              <HeroPath />
+              <img
+                src="/mountain-journey.jpg"
+                alt="Raah-e-Mustaqbil journey"
+                className="w-full h-auto rounded-2xl object-cover"
+              />
             </motion.div>
 
           </div>
@@ -233,8 +232,7 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================
-          2. STUDENT JOURNEY: "Where am I in my academic journey?"
-          Bg: #FFFFFF (Light) / #111F1A (Dark)
+          2. STUDENT JOURNEY
           ======================================================== */}
       <section className="py-16 lg:py-22 bg-[var(--bg-surface)] dark:bg-[var(--bg-section)] border-y border-[var(--border-line)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -289,18 +287,17 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================
-          3. GUIDANCE TOOLS: "What can I use?"
-          Bg: #F1EFE8 (Light) / #0D1713 (Dark)
+          3. GUIDANCE TOOLS
           ======================================================== */}
       <section className="py-16 lg:py-24 bg-[var(--bg-section)] dark:bg-[var(--bg-main)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
-            kicker="Five Guidance Tools"
+            kicker="Guidance Tools"
             title="A complete path from discovery to employment."
             subtitle="Each tool is focused on solving a specific student milestone without unnecessary complexity."
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {tools.map((t, i) => (
               <motion.div
                 key={t.title}
@@ -310,7 +307,7 @@ export default function LandingPage() {
                 transition={{ delay: i * 0.07, duration: 0.35 }}
               >
                 <Link
-                  to={t.to}
+                  to={target}
                   className="card card-hover p-5 h-full flex flex-col justify-between group block"
                 >
                   <div>
@@ -336,7 +333,7 @@ export default function LandingPage() {
                   </div>
 
                   <div className="mt-5 pt-3 border-t border-[var(--border-line)] flex items-center gap-1 text-xs font-semibold text-[var(--primary-green)] group-hover:gap-1.5 transition-all">
-                    <span>Open Tool</span>
+                    <span>Get started</span>
                     <ArrowRight size={12} />
                   </div>
                 </Link>
@@ -347,8 +344,7 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================
-          4. HOW IT WORKS: "How does it actually help me?"
-          Bg: #FFFFFF (Light) / #111F1A (Dark)
+          4. HOW IT WORKS
           ======================================================== */}
       <section className="py-16 lg:py-22 bg-[var(--bg-surface)] dark:bg-[var(--bg-section)] border-y border-[var(--border-line)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -377,13 +373,12 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================
-          5. UNIVERSITY MATCH PREVIEW: Real Product Dashboard Feel
-          Bg: #F7F5EF (Light) / #0D1713 (Dark)
+          5. UNIVERSITY MATCH PREVIEW
           ======================================================== */}
       <section className="py-16 lg:py-24 bg-[var(--bg-main)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
+
             <div className="lg:col-span-6">
               <p className="kicker mb-3">University Match Preview</p>
               <h2 className="section-title text-balance">
@@ -392,18 +387,15 @@ export default function LandingPage() {
               <p className="section-subtitle mt-3">
                 See exact merit formulas, previous closing cutoffs, eligibility checks, and your estimated aggregate match for public and private institutions across Pakistan.
               </p>
-              
+
               <div className="mt-8 flex flex-wrap gap-3.5">
                 <Button variant="primary" size="md" to={target}>
                   Calculate My Matches
                 </Button>
-                <Button variant="secondary" size="md" to="/universities">
-                  Browse All Universities
-                </Button>
               </div>
             </div>
 
-            {/* University Preview Real-Product Dashboard Card */}
+            {/* University Preview Card (sample data) */}
             <div className="lg:col-span-6">
               <div className="card p-6 sm:p-7 border border-[var(--border-line)] shadow-sm">
                 <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--border-line)]">
@@ -457,8 +449,7 @@ export default function LandingPage() {
       </section>
 
       {/* ========================================================
-          6. FINAL CTA: "What should I do next?"
-          Bg: #14211B (Light) / #09130F (Dark)
+          6. FINAL CTA
           ======================================================== */}
       <section className="py-16 lg:py-24 bg-[#14211B] dark:bg-[#09130F] text-[#F2F5EF]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

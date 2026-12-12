@@ -1,7 +1,6 @@
 import React from 'react';
 import PublicLayout from '../../components/layout/PublicLayout';
 import Button from '../../components/ui/Button';
-import PathProgress from '../../components/path/PathProgress';
 
 const steps = [
   { n: '01', title: 'Tell us about yourself.', detail: 'Where you are in your studies, what you enjoy, and how you want your future to look. Five minutes, no pressure.' },
@@ -24,8 +23,23 @@ export default function HowItWorksPage() {
             <p className="mt-4 text-muted text-lg max-w-xl mx-auto">
               You come with questions. We help you turn them into a path — one decision at a time.
             </p>
-            <div className="mt-10 max-w-2xl mx-auto hidden md:block">
-              <PathProgress steps={journey} currentIndex={2} />
+
+            {/* Journey progress (replaces the removed PathProgress component) */}
+            <div className="mt-10 max-w-2xl mx-auto hidden md:flex items-start">
+              {journey.map((label, i) => (
+                <div key={label} className="flex-1 flex flex-col items-center relative">
+                  {i > 0 && (
+                    <span
+                      className="absolute top-4 right-1/2 w-full h-px bg-[var(--border-line)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center bg-[var(--primary-green)] text-white">
+                    {i + 1}
+                  </span>
+                  <span className="mt-2 text-xs text-[var(--text-secondary)]">{label}</span>
+                </div>
+              ))}
             </div>
           </div>
 

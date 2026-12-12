@@ -19,7 +19,7 @@ export default function ContactPage() {
       return;
     }
     setSent(true);
-    toast.success('Message received', 'We\u2019ll get back to you soon.');
+    toast.success('Message received', 'We’ll get back to you soon.');
   };
 
   return (
@@ -29,7 +29,7 @@ export default function ContactPage() {
           <div className="text-center mb-12">
             <p className="kicker justify-center mb-3">Contact</p>
             <h1 className="font-manrope font-extrabold text-3xl sm:text-4xl text-forest text-balance">
-              We\u2019d love to hear from you.
+              We’d love to hear from you.
             </h1>
             <p className="mt-4 text-muted text-lg max-w-xl mx-auto">
               Questions, feedback or institutions interested in working together — reach out.
@@ -58,7 +58,7 @@ export default function ContactPage() {
                 {sent ? (
                   <div className="text-center py-10">
                     <h3 className="font-manrope font-bold text-lg text-forest">Thank you</h3>
-                    <p className="text-sm text-muted mt-2">Your message has been recorded. We\u2019ll respond as soon as we can.</p>
+                    <p className="text-sm text-muted mt-2">Your message has been recorded. We’ll respond as soon as we can.</p>
                   </div>
                 ) : (
                   <form onSubmit={onSubmit}>

@@ -29,7 +29,7 @@ export default function AboutPage() {
           <div className="card p-7 sm:p-9 mb-8">
             <h2 className="font-manrope font-bold text-xl text-forest mb-3">Why we built this</h2>
             <p className="text-muted leading-relaxed mb-4">
-              In Pakistan, a student\u2019s future too often depends on guesswork — on hearsay,
+              In Pakistan, a student’s future too often depends on guesswork — on hearsay,
               on whoever happens to give advice, or on decisions made far too early. We wanted
               to give every student a personal guidance system that understands their stage,
               their marks and their interests, and turns them into a realistic path.
@@ -50,8 +50,6 @@ export default function AboutPage() {
               </div>
             ))}
           </div>
-
-
 
           <div className="text-center mt-12">
             <Button variant="primary" size="lg" to="/register">Start Your Journey</Button>
