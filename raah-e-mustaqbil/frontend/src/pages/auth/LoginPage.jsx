@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import AuthLayout from '../../components/layout/AuthLayout';
 import Button from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -32,7 +31,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(form.email, form.password);
-      toast.success('Welcome back', 'Your guidance path is ready.');
+      toast.success('Welcome back', 'You are signed in.');
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.message || 'Unable to sign in. Please try again.');

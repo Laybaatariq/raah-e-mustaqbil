@@ -122,8 +122,7 @@ function SectionHeading({ kicker, title, subtitle, align = 'center' }) {
 
 export default function LandingPage() {
   const { isAuthenticated } = useAuth();
-  // Only landing + auth pages are live right now, so signed-in users stay on "/".
-  const target = isAuthenticated ? '/' : '/register';
+  const target = isAuthenticated ? '/dashboard' : '/register';
 
   return (
     <PublicLayout>

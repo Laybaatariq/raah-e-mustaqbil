@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from './Logo';
-import { Menu, X, Bell, Sun, Moon } from '../ui/icons';
+import { Menu, X, Sun, Moon } from '../ui/icons';
 
 /* ─── Nav Items ─────────────────────────────────────────────── */
 const links = [
@@ -13,15 +13,12 @@ const links = [
 ];
 
 export default function PublicNavbar() {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, user } = useAuth();
   const { isDark, toggle } = useTheme();
-  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [ctaHover, setCtaHover] = useState(false);
-  const [signInHover, setSignInHover] = useState(false);
-  const [dashHover, setDashHover] = useState(false);
-  const [signOutHover, setSignOutHover] = useState(false);
+
+  const firstName = user?.name?.split(' ')[0] || 'Student';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -91,27 +88,15 @@ export default function PublicNavbar() {
 
             {isAuthenticated ? (
               <>
-                <Link
-                  to="/notifications"
-                  aria-label="Notifications"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#B7C3BC] hover:text-[#F2F5EF] hover:bg-white/5 transition-colors"
-                >
-                  <Bell size={16} />
-                </Link>
-
+                <span className="text-[13.5px] text-[#B7C3BC]">Hi, {firstName}</span>
                 <Link
                   to="/dashboard"
-                  onMouseEnter={() => setDashHover(true)}
-                  onMouseLeave={() => setDashHover(false)}
                   className="h-10 px-4 rounded-xl text-[13.5px] font-medium border border-[#263830] text-[#F2F5EF] hover:bg-white/10 transition-all flex items-center"
                 >
                   Dashboard
                 </Link>
-
                 <button
                   onClick={logout}
-                  onMouseEnter={() => setSignOutHover(true)}
-                  onMouseLeave={() => setSignOutHover(false)}
                   className="h-10 px-3 text-[13.5px] text-[#87968E] hover:text-[#C77B76] transition-colors font-medium"
                 >
                   Sign Out
@@ -121,8 +106,6 @@ export default function PublicNavbar() {
               <>
                 <Link
                   to="/login"
-                  onMouseEnter={() => setSignInHover(true)}
-                  onMouseLeave={() => setSignInHover(false)}
                   className="h-10 px-3 text-[13.5px] font-medium text-[#F2F5EF] hover:text-white transition-colors flex items-center"
                 >
                   Sign In
@@ -130,8 +113,6 @@ export default function PublicNavbar() {
 
                 <Link
                   to="/register"
-                  onMouseEnter={() => setCtaHover(true)}
-                  onMouseLeave={() => setCtaHover(false)}
                   className="h-10 px-5 rounded-xl bg-[#6B7D66] dark:bg-[#8FAF9A] hover:bg-[#566954] dark:hover:bg-[#A5BEAE] text-white dark:text-[#0D1713] text-[13.5px] font-bold transition-all duration-200 shadow-sm flex items-center gap-1.5 group"
                 >
                   <span>Start Your Journey</span>
@@ -185,6 +166,7 @@ export default function PublicNavbar() {
             <div className="pt-3 mt-1 border-t border-[#263830] flex flex-col gap-2">
               {isAuthenticated ? (
                 <>
+                  <p className="text-sm text-[#B7C3BC] px-1">Hi, {firstName}</p>
                   <Link
                     to="/dashboard"
                     onClick={() => setOpen(false)}
