@@ -21,11 +21,14 @@ import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 
 // Signed-in pages
 import DashboardPage from './pages/dashboard/DashboardPage';
+import CareerDiscoveryPage from './pages/career/CareerDiscoveryPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 
-// Every sidebar item except the dashboard gets a placeholder until its real page is added.
-// To replace one: import the real page above and give it its own <Route> before this list.
-const placeholderRoutes = [...flatNav, ...extraPages].filter((p) => p.to !== '/dashboard');
+// Every sidebar item gets a placeholder until its real page is added.
+// When you add a real page: import it above, give it its own <Route> below,
+// and add its path to this list so the placeholder is skipped.
+const implemented = new Set(['/dashboard', '/career']);
+const placeholderRoutes = [...flatNav, ...extraPages].filter((p) => !implemented.has(p.to));
 
 function App() {
   return (
@@ -50,6 +53,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/career" element={<CareerDiscoveryPage />} />
                 {placeholderRoutes.map((p) => (
                   <Route key={p.to} path={p.to} element={<PlaceholderPage />} />
                 ))}

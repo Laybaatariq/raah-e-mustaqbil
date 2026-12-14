@@ -12,7 +12,7 @@ export const env = {
   BCRYPT_ROUNDS: Number(process.env.BCRYPT_ROUNDS) || 10,
   AUTH_RATE_LIMIT: Number(process.env.AUTH_RATE_LIMIT) || 30,
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
-  GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   LLM_TIMEOUT_MS: Number(process.env.LLM_TIMEOUT_MS) || 15000,
 };
 

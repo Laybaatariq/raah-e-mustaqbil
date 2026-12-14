@@ -1,14 +1,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import NavIcon from './NavIcon';
-import { flatNav } from './navConfig';
+import { extraPages, flatNav } from './navConfig';
 
 export default function Topbar({ onMenu }) {
   const { user, logout } = useAuth();
   const { isDark, toggle } = useTheme();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // Breadcrumb such as: Discover › Career Discovery
+  const current = [...flatNav, ...extraPages].find((i) => i.to === pathname);
+  const crumbs = current
+    ? current.group && current.group !== 'Main'
+      ? [current.group, current.label]
+      : [current.label]
+    : [];
 
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -90,6 +99,21 @@ export default function Topbar({ onMenu }) {
       <button type="button" onClick={onMenu} className={`lg:hidden ${iconBtn}`} aria-label="Open menu">
         <NavIcon name="menu" size={18} />
       </button>
+
+      {/* Breadcrumb */}
+      {crumbs.length > 0 && (
+        <nav
+          aria-label="Breadcrumb"
+          className="hidden sm:flex items-center gap-1.5 text-[12px] text-[var(--text-muted)] whitespace-nowrap"
+        >
+          {crumbs.map((c, i) => (
+            <React.Fragment key={c}>
+              {i > 0 && <NavIcon name="chevronRight" size={11} />}
+              <span className={i === crumbs.length - 1 ? 'text-[var(--text-main)] font-medium' : ''}>{c}</span>
+            </React.Fragment>
+          ))}
+        </nav>
+      )}
 
       {/* Search */}
       <div ref={searchRef} className="relative flex-1 max-w-md">

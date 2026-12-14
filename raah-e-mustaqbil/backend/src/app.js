@@ -4,8 +4,10 @@ import helmet from 'helmet';
 import mongoose from 'mongoose';
 import morgan from 'morgan';
 import { env } from './config/env.js';
+import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import authRouter, { registerRoute } from './routes/auth.routes.js';
+import careerRouter from './routes/career.routes.js';
 
 const app = express();
 
@@ -35,6 +37,9 @@ app.use('/api/auth', authRouter);
 
 // The frontend currently posts sign-ups here, so keep this alias until it is switched to /api/auth/register.
 app.post('/api/student/register', ...registerRoute);
+
+// Signed-in features
+app.use('/api/career', requireAuth, careerRouter);
 
 app.use(notFound);
 app.use(errorHandler);
