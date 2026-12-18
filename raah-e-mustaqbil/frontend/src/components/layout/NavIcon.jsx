@@ -167,6 +167,8 @@ const paths = {
     </>
   ),
   chevronRight: <path d="m9 6 6 6-6 6" />,
+  sort: <path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16" />,
+  external: <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,
   x: <path d="M18 6 6 18M6 6l12 12" />,
   search: (

@@ -1,4 +1,4 @@
-import { generateJson } from './gemini.js';
+import { generateJson } from './llm.js';
 import {
   SUBJECT_KEYS, INTEREST_KEYS, GOAL_KEYS, LEVEL_KEYS, GROUP_KEYS, WORK_STYLE_KEYS, ENVIRONMENT_KEYS, MARKS_KEYS,
   SUBJECT_LABELS, INTEREST_LABELS, GOAL_LABELS,

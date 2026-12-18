@@ -13,6 +13,7 @@ export const env = {
   AUTH_RATE_LIMIT: Number(process.env.AUTH_RATE_LIMIT) || 30,
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
   GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+  TAVILY_API_KEY: process.env.TAVILY_API_KEY || '',
   LLM_TIMEOUT_MS: Number(process.env.LLM_TIMEOUT_MS) || 15000,
 };
 

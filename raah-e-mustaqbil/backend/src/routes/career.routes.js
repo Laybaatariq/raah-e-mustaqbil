@@ -12,7 +12,7 @@ import {
 } from '../utils/careerCatalog.js';
 import { buildRecommendations, normaliseAnswers } from '../utils/careerEngine.js';
 import { chatTurn, explainRecommendations } from '../utils/careerChat.js';
-import { isAiEnabled } from '../utils/gemini.js';
+import { isAiEnabled } from '../utils/llm.js';
 
 const HISTORY_LIMIT = 20; // interviews kept per student
 

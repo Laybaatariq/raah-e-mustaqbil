@@ -4,7 +4,7 @@
 export const navGroups = [
   {
     id: 'main',
-    title: null, // Dashboard sits above the first group, without a heading
+    title: null,
     items: [{ label: 'Dashboard', to: '/dashboard', icon: 'dashboard' }],
   },
   {
@@ -15,17 +15,6 @@ export const navGroups = [
       { label: 'University Match', to: '/universities', icon: 'university' },
       { label: 'University Programs', to: '/programs', icon: 'cap' },
       { label: 'Career Opportunities', to: '/jobs', icon: 'briefcase' },
-    ],
-  },
-  {
-    id: 'planning',
-    title: 'Planning',
-    items: [
-      { label: 'Future Pathways', to: '/future-pathways', icon: 'route' },
-      { label: 'Skill Gap Analysis', to: '/skill-gap', icon: 'gauge' },
-      { label: 'Career-to-Action Plan', to: '/action-plan', icon: 'checklist', isNew: true },
-      { label: 'Academic Planner', to: '/academic', icon: 'calendar' },
-      { label: 'Journey', to: '/journey', icon: 'signpost' },
     ],
   },
   {

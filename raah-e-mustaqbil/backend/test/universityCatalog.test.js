@@ -1,38 +1,44 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { matchUniversities, scoreUniversity, UNIVERSITY_CATALOG } from '../src/utils/universityCatalog.js';
+import universityRouter from '../src/routes/university.routes.js';
+import {
+  calculateIndicativeAggregate,
+  matchUniversities,
+  UNIVERSITY_CATALOG,
+} from '../src/utils/universityCatalog.js';
 
-const criteria = {
-  matricMarks: 1012,
-  interMarks: 948,
-  entryTestPercent: 70,
-  field: 'All fields',
-  city: 'Any city',
-  sector: 'Public & private',
-  maxFeePerSemester: 180000,
-};
-
-test('scores a university using its published sample weight mix', () => {
-  const fast = UNIVERSITY_CATALOG.find((university) => university.id === 'fast-nuces-lahore');
-  const result = scoreUniversity(fast, criteria);
-
-  assert.equal(result.aggregate, 78.7);
-  assert.equal(result.meritGap, 6.1);
-  assert.equal(result.eligibility, 'Likely eligible');
+test('university API router imports successfully', () => {
+  assert.equal(typeof universityRouter, 'function');
 });
 
-test('applies field, city, sector, and fee filters before returning sorted matches', () => {
+test('catalog provides official URLs and contains no hard-coded admissions data', () => {
+  assert.equal(UNIVERSITY_CATALOG.length, 5);
+  for (const university of UNIVERSITY_CATALOG) {
+    assert.ok(university.officialHost);
+    assert.ok(university.officialUrl.startsWith('https://'));
+    assert.equal(university.semesterFee, undefined);
+    assert.equal(university.deadline, undefined);
+    assert.equal(university.closingMerit, undefined);
+  }
+});
+
+test('calculates an aggregate only when official weights are complete and total 100%', () => {
+  const criteria = { matricMarks: 1012, interMarks: 948, entryTestPercent: 70 };
+  assert.equal(
+    calculateIndicativeAggregate({ matric: 10, intermediate: 40, entryTest: 50 }, criteria),
+    78.7
+  );
+  assert.equal(
+    calculateIndicativeAggregate({ matric: 10, intermediate: 40, entryTest: 40 }, criteria),
+    null
+  );
+});
+
+test('filters universities by field, city, and sector', () => {
   const matches = matchUniversities({
-    ...criteria,
     field: 'Engineering',
     city: 'Lahore',
     sector: 'Public',
-    maxFeePerSemester: 50000,
   });
-
-  assert.deepEqual(matches.map((university) => university.id), ['uet-lahore', 'punjab-university']);
-});
-
-test('returns no matches when the fee ceiling excludes every university', () => {
-  assert.deepEqual(matchUniversities({ ...criteria, maxFeePerSemester: 0 }), []);
+  assert.deepEqual(matches.map((university) => university.id), ['punjab-university', 'uet-lahore']);
 });

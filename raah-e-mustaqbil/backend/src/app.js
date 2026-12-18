@@ -9,6 +9,7 @@ import { errorHandler, notFound } from './middleware/error.js';
 import authRouter, { registerRoute } from './routes/auth.routes.js';
 import careerRouter from './routes/career.routes.js';
 import universityRouter from './routes/university.routes.js';
+import decisionJournalRouter from './routes/decision-journal.routes.js';
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.post('/api/student/register', ...registerRoute);
 // Signed-in features
 app.use('/api/career', requireAuth, careerRouter);
 app.use('/api/universities', requireAuth, universityRouter);
+app.use('/api/decision-journal', requireAuth, decisionJournalRouter);
 
 app.use(notFound);
 app.use(errorHandler);
