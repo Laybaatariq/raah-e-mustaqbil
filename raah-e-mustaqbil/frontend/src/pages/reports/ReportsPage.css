@@ -1,0 +1,251 @@
+.reports-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-bottom: 32px;
+  color: var(--text-main);
+}
+
+.rp-header {
+  padding: 8px 0 20px;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.rp-header h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.rp-header p {
+  max-width: 690px;
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.rp-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 14px 0 18px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-line);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  background: var(--bg-surface-elevated);
+  font-size: 11px;
+}
+
+.rp-note-mark {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rp-card {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  min-height: 130px;
+  padding: 15px;
+  border: 1px solid var(--border-line);
+  border-radius: 9px;
+  background: var(--bg-surface);
+}
+
+.rp-file-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--primary-green);
+  background: var(--soft-green);
+}
+
+.rp-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.rp-card-body {
+  min-width: 0;
+}
+
+.rp-category {
+  display: inline-block;
+  padding: 3px 6px;
+  border: 1px solid var(--border-line);
+  border-radius: 5px;
+  color: var(--text-secondary);
+  font-size: 9px;
+}
+
+.rp-card h2 {
+  margin: 6px 0 5px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.rp-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.rp-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.rp-card-footer button {
+  padding: 0;
+  border: 0;
+  color: var(--primary-green);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rp-card-footer button:hover {
+  text-decoration: underline;
+}
+
+.rp-error,
+.rp-state,
+.rp-empty {
+  padding: 18px;
+  border: 1px solid var(--border-line);
+  border-radius: 9px;
+  background: var(--bg-surface);
+  font-size: 13px;
+}
+
+.rp-error {
+  margin-bottom: 12px;
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.rp-state {
+  color: var(--text-secondary);
+}
+
+.rp-empty {
+  padding: 36px 20px;
+  text-align: center;
+}
+
+.rp-empty h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 16px;
+}
+
+.rp-empty p {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.rp-preview-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.rp-preview-heading h2 {
+  margin: 8px 0 5px;
+  font-family: var(--font-heading);
+  font-size: 20px;
+}
+
+.rp-preview-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rp-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-line);
+}
+
+.rp-section h3 {
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rp-section p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.rp-icon {
+  display: block;
+}
+
+@media (max-width: 680px) {
+  .rp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rp-preview-heading {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .rp-preview,
+  .rp-preview * {
+    visibility: visible !important;
+  }
+
+  .rp-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 24px;
+    color: #17221d;
+    background: white;
+  }
+
+  .rp-preview-heading button {
+    display: none !important;
+  }
+}

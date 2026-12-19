@@ -1,0 +1,252 @@
+.history-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding-bottom: 32px;
+  color: var(--text-main);
+}
+
+.history-header {
+  padding: 8px 0 20px;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.history-header h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.history-header p {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.history-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0 22px;
+}
+
+.history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.history-filters button {
+  padding: 7px 10px;
+  border: 1px solid var(--border-line);
+  border-radius: 7px;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.history-filters button span {
+  margin-left: 5px;
+  opacity: 0.75;
+}
+
+.history-filters button.is-active {
+  border-color: var(--primary-green);
+  color: white;
+  background: var(--primary-green);
+}
+
+.history-search {
+  width: min(250px, 100%);
+  padding: 8px 10px;
+  border: 1px solid var(--border-line);
+  border-radius: 7px;
+  outline: none;
+  color: var(--text-main);
+  background: var(--bg-surface);
+  font: inherit;
+  font-size: 12px;
+}
+
+.history-search:focus {
+  border-color: var(--primary-green);
+}
+
+.history-list {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-list::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 102px;
+  width: 1px;
+  background: var(--border-line);
+  content: '';
+}
+
+.history-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 88px 14px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.history-date {
+  padding-top: 15px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+.history-marker {
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin: 18px auto 0;
+  border: 2px solid var(--bg-main);
+  border-radius: 50%;
+  background: var(--primary-green);
+  box-shadow: 0 0 0 1px var(--primary-green);
+}
+
+.marker-university {
+  background: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.marker-decision {
+  background: var(--warning);
+  box-shadow: 0 0 0 1px var(--warning);
+}
+
+.history-card {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border-line);
+  border-radius: 9px;
+  background: var(--bg-surface);
+}
+
+.history-card-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.history-type {
+  padding: 3px 7px;
+  border: 1px solid var(--border-line);
+  border-radius: 5px;
+  color: var(--text-secondary);
+  font-size: 9px;
+}
+
+.history-card h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.history-card p {
+  margin: 7px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.history-link {
+  display: inline-block;
+  margin-top: 9px;
+  color: var(--primary-green);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.history-link:hover {
+  text-decoration: underline;
+}
+
+.history-error,
+.history-state,
+.history-empty {
+  padding: 18px;
+  border: 1px solid var(--border-line);
+  border-radius: 9px;
+  background: var(--bg-surface);
+  font-size: 13px;
+}
+
+.history-error {
+  margin-bottom: 14px;
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.history-state {
+  color: var(--text-secondary);
+}
+
+.history-empty {
+  padding: 34px 20px;
+  text-align: center;
+}
+
+.history-empty h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 16px;
+}
+
+.history-empty p {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .history-list::before {
+    left: 5px;
+  }
+
+  .history-item {
+    grid-template-columns: 12px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .history-marker {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 19px;
+  }
+
+  .history-date {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0;
+    text-align: left;
+  }
+
+  .history-card {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

@@ -10,6 +10,9 @@ import authRouter, { registerRoute } from './routes/auth.routes.js';
 import careerRouter from './routes/career.routes.js';
 import universityRouter from './routes/university.routes.js';
 import decisionJournalRouter from './routes/decision-journal.routes.js';
+import savedItemsRouter from './routes/saved-items.routes.js';
+import reportsRouter from './routes/reports.routes.js';
+import historyRouter from './routes/history.routes.js';
 
 const app = express();
 
@@ -44,6 +47,9 @@ app.post('/api/student/register', ...registerRoute);
 app.use('/api/career', requireAuth, careerRouter);
 app.use('/api/universities', requireAuth, universityRouter);
 app.use('/api/decision-journal', requireAuth, decisionJournalRouter);
+app.use('/api/saved-items', requireAuth, savedItemsRouter);
+app.use('/api/reports', requireAuth, reportsRouter);
+app.use('/api/history', requireAuth, historyRouter);
 
 app.use(notFound);
 app.use(errorHandler);

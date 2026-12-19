@@ -24,19 +24,25 @@ import DashboardPage from './pages/dashboard/DashboardPage';
 import CareerDiscoveryPage from './pages/career/CareerDiscoveryPage';
 import UniversityMatchPage from './pages/universities/UniversityMatchPage';
 import UniversityDetailsPage from './pages/universities/UniversityDetailsPage';
+import DecisionJournalPage from './pages/decisionlog/DecisionJournalPage';
+import HistoryPage from './pages/history/HistoryPage';
+import SavedItemsPage from './pages/saved/SavedItemsPage';
+import ReportsPage from './pages/reports/ReportsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
-import DecisionJournalPage from './pages/workspace/DecisionJournalPage';
 
-// Every sidebar item gets a placeholder until its real page is added.
-// When you add a real page: import it above, give it its own <Route> below,
-// and add its path to this list so the placeholder is skipped.
 const implemented = new Set([
   '/dashboard',
   '/career',
   '/universities',
   '/decision-log',
+  '/history',
+  '/saved',
+  '/reports',
 ]);
-const placeholderRoutes = [...flatNav, ...extraPages].filter((p) => !implemented.has(p.to));
+
+const placeholderRoutes = [...flatNav, ...extraPages].filter(
+  (page) => !implemented.has(page.to)
+);
 
 function App() {
   return (
@@ -44,7 +50,7 @@ function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Public Pages */}
+            {/* Public pages */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/explore" element={<ServicesPage />} />
@@ -57,7 +63,7 @@ function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-            {/* Signed-in app: sidebar + top bar */}
+            {/* Signed-in app */}
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
@@ -65,13 +71,20 @@ function App() {
                 <Route path="/universities" element={<UniversityMatchPage />} />
                 <Route path="/universities/:id" element={<UniversityDetailsPage />} />
                 <Route path="/decision-log" element={<DecisionJournalPage />} />
-                {placeholderRoutes.map((p) => (
-                  <Route key={p.to} path={p.to} element={<PlaceholderPage />} />
+                <Route path="/history" element={<HistoryPage />} />
+                <Route path="/saved" element={<SavedItemsPage />} />
+                <Route path="/reports" element={<ReportsPage />} />
+
+                {placeholderRoutes.map((page) => (
+                  <Route
+                    key={page.to}
+                    path={page.to}
+                    element={<PlaceholderPage />}
+                  />
                 ))}
               </Route>
             </Route>
 
-            {/* Any other link goes back to home */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
