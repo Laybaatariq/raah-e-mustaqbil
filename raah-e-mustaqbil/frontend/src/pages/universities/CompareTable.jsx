@@ -5,6 +5,7 @@ import {
 } from './uniUi';
 
 const pct = (n) => `${Math.round(n * 100)}%`;
+const show = (v, f = (x) => x) => (v == null ? '—' : f(v));
 const rowLabel = 'align-top py-2.5 pr-4 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)] w-32 text-left';
 
 export default function CompareTable({ rows, onClear }) {
@@ -30,46 +31,50 @@ export default function CompareTable({ rows, onClear }) {
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y" style={{ borderColor: 'var(--border-line)' }}>
-          <tr style={{ borderColor: 'var(--border-line)' }}>
+        <tbody>
+          <tr className="border-t" style={{ borderColor: 'var(--border-line)' }}>
             <th scope="row" className={rowLabel}>Your aggregate</th>
-            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4 text-[var(--text-main)] font-semibold">{u.aggregate}%</td>)}
+            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4 font-semibold text-[var(--text-main)]">{show(u.aggregate, (x) => `${x}%`)}</td>)}
           </tr>
-          <tr style={{ borderColor: 'var(--border-line)' }}>
+          <tr className="border-t" style={{ borderColor: 'var(--border-line)' }}>
             <th scope="row" className={rowLabel}>Last merit</th>
-            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4">{u.lastMerit}%</td>)}
+            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4">{show(u.lastMerit, (x) => `${x}%`)}</td>)}
           </tr>
-          <tr style={{ borderColor: 'var(--border-line)' }}>
+          <tr className="border-t" style={{ borderColor: 'var(--border-line)' }}>
             <th scope="row" className={rowLabel}>Gap</th>
             {rows.map((u) => (
-              <td key={u.id} className="py-2.5 pr-4 font-semibold" style={{ color: gapColor(u.gap) }}>{signed(u.gap)}</td>
-            ))}
-          </tr>
-          <tr style={{ borderColor: 'var(--border-line)' }}>
-            <th scope="row" className={rowLabel}>Eligibility</th>
-            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4"><EligibilityBadge value={u.eligibility} /></td>)}
-          </tr>
-          <tr style={{ borderColor: 'var(--border-line)' }}>
-            <th scope="row" className={rowLabel}>Fee / semester</th>
-            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4">{formatFee(u.feePerSemester)}</td>)}
-          </tr>
-          <tr style={{ borderColor: 'var(--border-line)' }}>
-            <th scope="row" className={rowLabel}>Deadline</th>
-            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4">{formatDeadline(u.deadline)}</td>)}
-          </tr>
-          <tr style={{ borderColor: 'var(--border-line)' }}>
-            <th scope="row" className={rowLabel}>Entry test</th>
-            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4">{u.testName ?? 'No separate test'}</td>)}
-          </tr>
-          <tr style={{ borderColor: 'var(--border-line)' }}>
-            <th scope="row" className={rowLabel}>Formula</th>
-            {rows.map((u) => (
-              <td key={u.id} className="py-2.5 pr-4">
-                Matric {pct(u.weights.matric)} · Inter {pct(u.weights.inter)} · Test {pct(u.weights.test)}
+              <td key={u.id} className="py-2.5 pr-4 font-semibold" style={{ color: u.gap == null ? undefined : gapColor(u.gap) }}>
+                {show(u.gap, signed)}
               </td>
             ))}
           </tr>
-          <tr style={{ borderColor: 'var(--border-line)' }}>
+          <tr className="border-t" style={{ borderColor: 'var(--border-line)' }}>
+            <th scope="row" className={rowLabel}>Eligibility</th>
+            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4"><EligibilityBadge value={u.eligibility} /></td>)}
+          </tr>
+          <tr className="border-t" style={{ borderColor: 'var(--border-line)' }}>
+            <th scope="row" className={rowLabel}>Fee / semester</th>
+            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4">{formatFee(u.feePerSemester)}</td>)}
+          </tr>
+          <tr className="border-t" style={{ borderColor: 'var(--border-line)' }}>
+            <th scope="row" className={rowLabel}>Deadline</th>
+            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4">{formatDeadline(u.deadline)}</td>)}
+          </tr>
+          <tr className="border-t" style={{ borderColor: 'var(--border-line)' }}>
+            <th scope="row" className={rowLabel}>Entry test</th>
+            {rows.map((u) => <td key={u.id} className="py-2.5 pr-4">{u.testName ?? 'Not read yet'}</td>)}
+          </tr>
+          <tr className="border-t" style={{ borderColor: 'var(--border-line)' }}>
+            <th scope="row" className={rowLabel}>Formula</th>
+            {rows.map((u) => (
+              <td key={u.id} className="py-2.5 pr-4">
+                {u.weights
+                  ? `Matric ${pct(u.weights.matric)} · Inter ${pct(u.weights.inter)} · Test ${pct(u.weights.test)}`
+                  : 'Not read yet'}
+              </td>
+            ))}
+          </tr>
+          <tr className="border-t" style={{ borderColor: 'var(--border-line)' }}>
             <th scope="row" className={rowLabel}>Fields offered</th>
             {rows.map((u) => (
               <td key={u.id} className="py-2.5 pr-4">

@@ -39,81 +39,20 @@ export default function CriteriaForm({ form, errors, options, submitting, onChan
       </div>
 
       <form onSubmit={onSubmit} noValidate className="p-5 space-y-4">
-        <Field id="studyLevel" label="Study level">
-          <select
-            id="studyLevel"
-            className={inputClass}
-            style={inputStyle}
-            value={form.studyLevel}
-            onChange={set('studyLevel')}
-          >
-            <option value="undergraduate">Undergraduate</option>
-            <option value="postgraduate">Postgraduate</option>
-          </select>
-        </Field>
-
-        {form.studyLevel === 'undergraduate' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field id="matric" label="Matric marks" hint="of 1100" error={errors.matricMarks}>
-              <input
-                id="matric"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                max="1100"
-                className={inputClass}
-                style={inputStyle}
-                value={form.matricMarks}
-                onChange={set('matricMarks')}
-                placeholder="e.g. 950"
-              />
-            </Field>
-            <Field id="inter" label="Inter marks" hint="of 1100" error={errors.interMarks}>
-              <input
-                id="inter"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                max="1100"
-                className={inputClass}
-                style={inputStyle}
-                value={form.interMarks}
-                onChange={set('interMarks')}
-                placeholder="e.g. 900"
-              />
-            </Field>
-          </div>
-        ) : (
-          <Field id="cgpa" label="Bachelor / BS CGPA" hint="out of 4.00" error={errors.cgpa}>
-            <input
-              id="cgpa"
-              type="number"
-              inputMode="decimal"
-              min="0"
-              max="4"
-              step="0.01"
-              className={inputClass}
-              style={inputStyle}
-              value={form.cgpa}
-              onChange={set('cgpa')}
-              placeholder="e.g. 3.25"
-            />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field id="matric" label="Matric marks" hint="of 1100" error={errors.matricMarks}>
+            <input id="matric" type="number" inputMode="numeric" min="0" max="1100" className={inputClass} style={inputStyle}
+              value={form.matricMarks} onChange={set('matricMarks')} placeholder="e.g. 950" />
           </Field>
-        )}
+          <Field id="inter" label="Inter marks" hint="of 1100" error={errors.interMarks}>
+            <input id="inter" type="number" inputMode="numeric" min="0" max="1100" className={inputClass} style={inputStyle}
+              value={form.interMarks} onChange={set('interMarks')} placeholder="e.g. 900" />
+          </Field>
+        </div>
 
-        <Field id="test" label="Expected entry test %" hint="Your estimate for NET / GAT / NAT" error={errors.testPercent}>
-          <input
-            id="test"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            max="100"
-            className={inputClass}
-            style={inputStyle}
-            value={form.testPercent}
-            onChange={set('testPercent')}
-            placeholder="e.g. 65"
-          />
+        <Field id="test" label="Expected entry test %" hint="Your estimate for NET / ECAT / NAT / GAT" error={errors.testPercent}>
+          <input id="test" type="number" inputMode="decimal" min="0" max="100" className={inputClass} style={inputStyle}
+            value={form.testPercent} onChange={set('testPercent')} placeholder="e.g. 65" />
         </Field>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -125,7 +64,6 @@ export default function CriteriaForm({ form, errors, options, submitting, onChan
               ))}
             </select>
           </Field>
-
           <Field id="city" label="Preferred city">
             <select id="city" className={inputClass} style={inputStyle} value={form.city} onChange={set('city')}>
               <option value="any">Any city</option>
@@ -134,7 +72,6 @@ export default function CriteriaForm({ form, errors, options, submitting, onChan
               ))}
             </select>
           </Field>
-
           <Field id="sector" label="Sector">
             <select id="sector" className={inputClass} style={inputStyle} value={form.sector} onChange={set('sector')}>
               {SECTOR_OPTIONS.map((s) => (

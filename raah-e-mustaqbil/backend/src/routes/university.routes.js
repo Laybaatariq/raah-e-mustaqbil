@@ -8,49 +8,25 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { CITIES, FIELDS, SECTORS, THRESHOLDS, UNIVERSITY_IDS } from '../utils/universityCatalog.js';
 import { getUniversities } from '../utils/universityData.js';
-import { isLiveConfigured, maybeRefreshInBackground, refreshOne, refreshStatus } from '../utils/universityLive.js';
+import {
+  isLiveConfigured,
+  maybeRefreshInBackground,
+  refreshOne,
+  refreshStatus,
+} from '../utils/universityLive.js';
 import { summarise } from '../utils/universityOverlay.js';
 import { computeEstimate, matchUniversities, toPublic } from '../utils/universityMatch.js';
 
-const criteriaSchema = z
-  .object({
-    studyLevel: z.enum(['undergraduate', 'postgraduate']).default('undergraduate'),
-    matricMarks: z.number().min(0, 'Matric marks cannot be below 0.').max(1100, 'Matric marks are out of 1100.').optional(),
-    interMarks: z.number().min(0, 'Inter marks cannot be below 0.').max(1100, 'Inter marks are out of 1100.').optional(),
-    cgpa: z.number().min(0, 'CGPA cannot be below 0.').max(4, 'CGPA is out of 4.').optional(),
-    testPercent: z.number().min(0, 'Entry test % cannot be below 0.').max(100, 'Entry test % cannot be above 100.'),
-    field: z.enum(['any', ...FIELDS.map((f) => f.id)]),
-    city: z.enum(['any', ...CITIES]),
-    sector: z.enum(['any', ...SECTORS]),
-  })
-  .superRefine((criteria, ctx) => {
-    const addIssue = (path, message) => {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: [path],
-        message,
-      });
-    };
-
-    if (criteria.studyLevel === 'undergraduate') {
-      if (criteria.matricMarks == null) addIssue('matricMarks', 'Matric marks are required.');
-      if (criteria.interMarks == null) addIssue('interMarks', 'Inter marks are required.');
-    }
-
-    if (criteria.studyLevel === 'postgraduate' && criteria.cgpa == null) {
-      addIssue('cgpa', 'Bachelor / BS CGPA is required.');
-    }
-  });
-
-// Tells the page how trustworthy the numbers are, and whether a live update is running.
-const dataMeta = (unis, refreshing = false) => ({
-  ...summarise(unis),
-  thresholds: THRESHOLDS,
-  liveConfigured: isLiveConfigured(),
-  refreshing,
+const criteriaSchema = z.object({
+  matricMarks: z.number().min(0, 'Matric marks cannot be below 0.').max(1100, 'Matric marks are out of 1100.'),
+  interMarks: z.number().min(0, 'Inter marks cannot be below 0.').max(1100, 'Inter marks are out of 1100.'),
+  testPercent: z.number().min(0, 'Entry test % cannot be below 0.').max(100, 'Entry test % cannot be above 100.'),
+  field: z.enum(['any', ...FIELDS.map((f) => f.id)]),
+  city: z.enum(['any', ...CITIES]),
+  sector: z.enum(['any', ...SECTORS]),
+  maxFee: z.number().positive('Max fee must be more than 0.').max(5_000_000).nullish(),
 });
 
-// Limits manual "refresh from website" presses per student (each one uses search and AI quota).
 const refreshLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 6,
@@ -60,52 +36,44 @@ const refreshLimiter = rateLimit({
   message: { error: 'You have refreshed several universities. Please try again in a little while.' },
 });
 
+// Safe accessor: never crashes if a university object is missing its levels
+const undergrad = (u) => u?.levels?.undergraduate ?? {};
+
+const dataMeta = (unis, refreshing = false) => ({
+  ...summarise(unis.map(undergrad)),
+  thresholds: THRESHOLDS,
+  liveConfigured: isLiveConfigured(),
+  refreshing,
+});
+
 const assertUniversity = (id) => {
   if (!UNIVERSITY_IDS.has(id)) throw new ApiError(404, 'University not found.');
 };
 
 const router = Router();
 
-// Choices for the filters
 router.get('/options', (req, res) => {
   res.json({ fields: FIELDS, cities: CITIES, sectors: SECTORS });
 });
 
-// The student's last search, or { criteria: null }
 router.get(
   '/criteria',
   asyncHandler(async (req, res) => {
     const doc = await UniversityCriteria.findOne({ user: req.user._id }).lean();
-    const criteria = doc?.criteria
-      ? {
-          ...doc.criteria,
-          city: CITIES.includes(doc.criteria.city) ? doc.criteria.city : 'any',
-        }
-      : null;
-
-    res.json({ criteria });
+    res.json({ criteria: doc?.criteria ?? null });
   })
 );
 
-// Run a search with the student's own marks. The criteria are remembered for next time.
 router.post(
   '/match',
   validate(criteriaSchema),
   asyncHandler(async (req, res) => {
     const criteria = req.body;
-
-    // Current catalogue and aggregate formula only contain undergraduate data.
-    // Do not return undergraduate results for a postgraduate search.
-    if (criteria.studyLevel === 'postgraduate') {
-      throw new ApiError(422, 'Postgraduate matching is not available until official postgraduate criteria are added.');
-    }
-
     await UniversityCriteria.findOneAndUpdate(
       { user: req.user._id },
       { criteria },
       { upsert: true, setDefaultsOnInsert: true }
     );
-
     const unis = await getUniversities();
     const results = matchUniversities(criteria, unis);
     const refreshing = maybeRefreshInBackground(unis);
@@ -113,7 +81,6 @@ router.post(
   })
 );
 
-// How fresh is the data, and is an update running?
 router.get(
   '/status',
   asyncHandler(async (req, res) => {
@@ -121,7 +88,8 @@ router.get(
   })
 );
 
-// Saved universities
+/* ── Saved universities ── */
+
 router.get(
   '/saved',
   asyncHandler(async (req, res) => {
@@ -152,7 +120,8 @@ router.delete(
   })
 );
 
-// Read the latest values for one university from its official website
+/* ── One university ── */
+
 router.post(
   '/:id/refresh',
   refreshLimiter,
@@ -166,7 +135,6 @@ router.post(
   })
 );
 
-// One university, with the working of the student's own estimate when they have searched before
 router.get(
   '/:id',
   asyncHandler(async (req, res) => {
@@ -175,15 +143,9 @@ router.get(
     if (!uni) throw new ApiError(404, 'University not found.');
 
     const saved = await UniversityCriteria.findOne({ user: req.user._id }).lean();
-    const savedCriteria = saved?.criteria;
-    const estimate =
-      savedCriteria && (savedCriteria.studyLevel ?? 'undergraduate') === 'undergraduate'
-        ? computeEstimate(uni, savedCriteria)
-        : null;
-
     res.json({
       university: toPublic(uni),
-      estimate,
+      estimate: saved?.criteria ? computeEstimate(uni, saved.criteria) : null,
       meta: dataMeta(unis, refreshStatus().running),
     });
   })

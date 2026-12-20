@@ -30,6 +30,7 @@ export default function ResultsTable({ rows, saved, selected, onToggleSave, onTo
             const isSaved = saved.has(u.id);
             const isSelected = selected.has(u.id);
             const disableSelect = !isSelected && selected.size >= maxSelected;
+            const hasMerit = u.aggregate != null && u.lastMerit != null;
             return (
               <tr key={u.id} className="border-b last:border-b-0 align-middle" style={{ borderColor: 'var(--border-line)' }}>
                 <td className="pl-4 py-3">
@@ -49,11 +50,17 @@ export default function ResultsTable({ rows, saved, selected, onToggleSave, onTo
                   </p>
                 </td>
                 <td className="py-3 pr-4">
-                  <p className="text-[11px] text-[var(--text-secondary)] whitespace-nowrap">
-                    {u.aggregate}% / {u.lastMerit}%{' '}
-                    <span style={{ color: gapColor(u.gap) }}>({signed(u.gap)})</span>
-                  </p>
-                  <MeritBar aggregate={u.aggregate} merit={u.lastMerit} eligibility={u.eligibility} />
+                  {hasMerit ? (
+                    <>
+                      <p className="text-[11px] text-[var(--text-secondary)] whitespace-nowrap">
+                        {u.aggregate}% / {u.lastMerit}%{' '}
+                        <span style={{ color: gapColor(u.gap) }}>({signed(u.gap)})</span>
+                      </p>
+                      <MeritBar aggregate={u.aggregate} merit={u.lastMerit} eligibility={u.eligibility} />
+                    </>
+                  ) : (
+                    <p className="text-[11px] text-[var(--text-muted)] whitespace-nowrap">Merit or weights not read yet</p>
+                  )}
                 </td>
                 <td className="py-3 pr-4"><EligibilityBadge value={u.eligibility} /></td>
                 <td className="py-3 pr-4 whitespace-nowrap text-[var(--text-main)]">{formatFee(u.feePerSemester)}</td>

@@ -133,18 +133,6 @@ export default function Sidebar({ open, onClose }) {
                               )}
                               <NavIcon name={item.icon} size={15} className="shrink-0" />
                               <span className="flex-1 truncate">{item.label}</span>
-                              {item.isNew && (
-                                <span
-                                  className="text-[9px] font-semibold px-1.5 py-0.5 rounded border"
-                                  style={{
-                                    color: 'var(--primary-green)',
-                                    background: 'var(--soft-green)',
-                                    borderColor: 'var(--border-line)',
-                                  }}
-                                >
-                                  New
-                                </span>
-                              )}
                             </>
                           )}
                         </NavLink>

@@ -3,7 +3,7 @@ import * as apiModule from './api';
 
 /**
  * University Match API (/api/universities). Results are calculated on the server from the student's own marks.
- * Same client set-up as careerService.js: reuse ./api.js (token refresh) when it exports an axios instance.
+ * Reuses the axios instance from ./api.js (so token refresh works) when it exists.
  */
 const shared = apiModule.default ?? apiModule.api ?? apiModule.apiClient;
 const client =
@@ -29,7 +29,7 @@ const fail = (err) => {
 
 export async function getOptions() {
   try {
-    return (await client.get('/universities/options')).data; // { fields, cities, sectors }
+    return (await client.get('/universities/options')).data;
   } catch (err) {
     return fail(err);
   }
@@ -37,7 +37,7 @@ export async function getOptions() {
 
 export async function getCriteria() {
   try {
-    return (await client.get('/universities/criteria')).data.criteria; // null before the first search
+    return (await client.get('/universities/criteria')).data.criteria;
   } catch (err) {
     return fail(err);
   }
@@ -46,7 +46,7 @@ export async function getCriteria() {
 /** Returns { criteria, total, results, meta }. The server remembers the criteria. */
 export async function runMatch(criteria) {
   try {
-    return (await client.post('/universities/match', criteria)).data;
+    return (await client.post('/universities/match', criteria, { timeout: 20000 })).data;
   } catch (err) {
     return fail(err);
   }
@@ -76,7 +76,7 @@ export async function unsaveUniversity(id) {
   }
 }
 
-/** Returns { university, estimate, meta } (estimate is null until the student has searched once). */
+/** Returns { university, estimate, meta }. estimate is null until the student has searched once. */
 export async function getUniversity(id) {
   try {
     return (await client.get(`/universities/${id}`)).data;
@@ -85,7 +85,7 @@ export async function getUniversity(id) {
   }
 }
 
-/** Reads the latest values from the university's website. Returns { university, updated, skipped?, reason?, error? }. */
+/** Reads the latest values from the university's website. */
 export async function refreshUniversity(id) {
   try {
     return (await client.post(`/universities/${id}/refresh`)).data;

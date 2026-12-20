@@ -2,14 +2,9 @@ import { ApiError } from './ApiError.js';
 
 /**
  * Minimal Gemini client (plain fetch, no extra packages).
- *
- * Environment (all optional except the key):
  *   GEMINI_API_KEY          your key from Google AI Studio
  *   GEMINI_MODEL            main model, e.g. gemini-3.8-flash
- *   GEMINI_FALLBACK_MODELS  comma-separated models to try if the main one is busy or unavailable
- *
- * Gemini 3 models "think" for a long time by default, which makes chat slow, so for them we ask for
- * thinkingLevel "low". Busy responses (503/429) and timeouts are retried, then the next model is tried.
+ *   GEMINI_FALLBACK_MODELS  comma-separated models tried if the main one is busy or unavailable
  * Check the current model names in Google AI Studio; Google retires models regularly.
  */
 const DEFAULT_MODEL = 'gemini-3.8-flash';
@@ -36,18 +31,14 @@ function modelList() {
 }
 
 function extractJson(text) {
-  const cleaned = String(text ?? '')
-    .trim()
-    .replace(/^```(?:json)?/i, '')
-    .replace(/```$/, '')
-    .trim();
+  const cleaned = String(text ?? '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
   return JSON.parse(cleaned);
 }
 
 function buildBody({ system, contents, temperature, model, withThinking }) {
   const generationConfig = { responseMimeType: 'application/json', maxOutputTokens: 2000 };
   if (isGemini3Plus(model)) {
-    // Google recommends leaving temperature at its default for Gemini 3, and "low" thinking for fast chat.
+    // Gemini 3 thinks for a long time by default, which makes the chat slow; ask for low thinking.
     if (withThinking) generationConfig.thinkingConfig = { thinkingLevel: 'low' };
   } else {
     generationConfig.temperature = temperature;
@@ -69,14 +60,10 @@ async function send(model, body, key, timeoutMs) {
     const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
     return { status: 200, text };
   } catch (err) {
-    return { status: 0, detail: `${err?.name}: ${err?.message}` }; // timeout or network error
+    return { status: 0, detail: `${err?.name}: ${err?.message}` };
   }
 }
 
-/**
- * Sends one request and returns the parsed JSON object the model produced.
- * @param {{ system: string, contents: {role:'user'|'model', parts:{text:string}[]}[], temperature?: number, timeoutMs?: number, totalMs?: number }} opts
- */
 export async function generateJson({ system, contents, temperature = 0.3, timeoutMs = 20000, totalMs = 40000 }) {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) throw new ApiError(503, 'The AI assistant is not set up on this server.');
@@ -98,27 +85,26 @@ export async function generateJson({ system, contents, temperature = 0.3, timeou
           return extractJson(res.text);
         } catch {
           console.error(`Gemini (${model}) returned text that is not valid JSON:`, res.text.slice(0, 200));
-          continue; // try again
+          continue;
         }
       }
 
-      // Log the reason for the developer; never send Google's raw error (or the key) to the browser.
       console.error(`Gemini ${res.status || 'no response'} (model ${model}, attempt ${attempt + 1}):`, res.detail);
 
       if (res.status === 401 || res.status === 403) {
-        throw new ApiError(502, 'The AI assistant is not available right now.'); // key problem, see the server log
+        throw new ApiError(502, 'The AI assistant is not available right now.');
       }
       if (res.status === 400 && withThinking && /think/i.test(res.detail ?? '')) {
-        withThinking = false; // this model does not accept thinkingLevel: retry once without it
+        withThinking = false;
         attempt -= 1;
         continue;
       }
       if (res.status === 0 || RETRYABLE.has(res.status)) {
         sawBusy = true;
         await sleep(700);
-        continue; // same model, one more try
+        continue;
       }
-      break; // 404, other 400 and the like: go to the next model
+      break; // 404, other 400 and the like: next model
     }
   }
 

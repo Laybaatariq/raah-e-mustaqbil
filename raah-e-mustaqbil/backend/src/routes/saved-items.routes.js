@@ -1,87 +1,60 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { validate } from '../middleware/validate.js';
-import { CareerInterview } from '../models/CareerInterview.js';
 import { SavedCareer } from '../models/SavedCareer.js';
-import { SavedProgram } from '../models/SavedProgram.js';
 import { SavedResource } from '../models/SavedResource.js';
 import { SavedUniversity } from '../models/SavedUniversity.js';
-import { CAREERS } from '../utils/careerCatalog.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { getUniversities } from '../utils/universityData.js';
+import { ITEM_TYPES, careerItem, resourceItem, safeHttpUrl, universityItem } from '../utils/savedItems.js';
 
-const router = Router();
+/**
+ * Saved Items (mounted at /api/saved-items, signed-in students only):
+ *   GET    /                    all saved items (careers, universities, resources), newest first. ?type= filters.
+ *   POST   /resources           save a web link
+ *   DELETE /:type/:id           remove one saved item (type: career | university | resource)
+ *
+ * Careers and universities are saved from Career Discovery and University Match; this page lists them.
+ */
+const MAX_RESOURCES = 200;
 
 const resourceSchema = z.object({
-  type: z.enum(['Research', 'Job']),
-  referenceId: z.string().trim().min(1).max(160),
-  title: z.string().trim().min(1).max(160),
-  subtitle: z.string().trim().max(240).default(''),
+  title: z.string().trim().min(1, 'Give the resource a title.').max(160),
+  url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => safeHttpUrl(v) !== null, 'Enter a web address that starts with http:// or https://'),
+  note: z.string().trim().max(500).optional(),
+  source: z.string().trim().max(80).optional(),
 });
+
+const router = Router();
 
 router.get(
   '/',
   asyncHandler(async (req, res) => {
-    const user = req.user._id;
-    const [careerDocs, universityDocs, programDocs, resourceDocs, universities] =
-      await Promise.all([
-        SavedCareer.find({ user }).sort({ createdAt: -1 }).lean(),
-        SavedUniversity.find({ user }).sort({ createdAt: -1 }).lean(),
-        SavedProgram.find({ user }).sort({ createdAt: -1 }).lean(),
-        SavedResource.find({ user }).sort({ createdAt: -1 }).lean(),
-        getUniversities(),
-      ]);
+    const { type } = req.query;
+    if (type !== undefined && !ITEM_TYPES.includes(type)) throw new ApiError(400, 'Unknown type.');
 
-    const careerById = new Map(CAREERS.map((career) => [career.id, career]));
-    const universityById = new Map(universities.map((university) => [university.id, university]));
+    const user = req.user._id;
+    const want = (t) => !type || type === t;
+    const [careers, universities, resources] = await Promise.all([
+      want('career') ? SavedCareer.find({ user }).lean() : [],
+      want('university') ? SavedUniversity.find({ user }).lean() : [],
+      want('resource') ? SavedResource.find({ user }).lean() : [],
+    ]);
 
     const items = [
-      ...careerDocs.map((doc) => {
-        const career = careerById.get(doc.careerId);
-        if (!career) return null;
-        return {
-          type: 'Career',
-          resourceType: 'career',
-          id: doc.careerId,
-          title: career.title,
-          subtitle: career.category || 'Career pathway',
-          createdAt: doc.createdAt,
-        };
-      }),
-      ...universityDocs.map((doc) => {
-        const university = universityById.get(doc.universityId);
-        return {
-          type: 'University',
-          resourceType: 'university',
-          id: doc.universityId,
-          title: university?.shortName || university?.name || doc.universityId,
-          subtitle: university
-            ? `${university.city} · ${university.sector}`
-            : 'University',
-          createdAt: doc.createdAt,
-        };
-      }),
-      ...programDocs.map((doc) => ({
-        type: 'University',
-        resourceType: 'program',
-        id: doc.programId,
-        title: doc.program,
-        subtitle: [doc.university, doc.city].filter(Boolean).join(' · '),
-        createdAt: doc.createdAt,
-      })),
-      ...resourceDocs.map((doc) => ({
-        type: doc.resourceType,
-        resourceType: doc.resourceType.toLowerCase(),
-        id: doc.referenceId,
-        title: doc.title,
-        subtitle: doc.subtitle,
-        createdAt: doc.createdAt,
-      })),
-    ];
+      ...careers.map(careerItem),
+      ...universities.map(universityItem),
+      ...resources.map(resourceItem),
+    ]
+      .filter(Boolean)
+      .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
 
-    items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    res.json({ items: items.filter(Boolean) });
+    res.json({ items });
   })
 );
 
@@ -89,26 +62,22 @@ router.post(
   '/resources',
   validate(resourceSchema),
   asyncHandler(async (req, res) => {
-    const { type, referenceId, title, subtitle } = req.body;
-    const doc = await SavedResource.findOneAndUpdate(
-      { user: req.user._id, resourceType: type, referenceId },
-      {
-        $set: { title, subtitle },
-        $setOnInsert: { user: req.user._id, resourceType: type, referenceId },
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    );
+    const user = req.user._id;
+    const url = safeHttpUrl(req.body.url);
+    const title = String(req.body.title).trim();
+    const note = String(req.body.note ?? '').trim();
+    const source = String(req.body.source ?? '').trim();
 
-    res.status(201).json({
-      item: {
-        type: doc.resourceType,
-        resourceType: doc.resourceType.toLowerCase(),
-        id: doc.referenceId,
-        title: doc.title,
-        subtitle: doc.subtitle,
-        createdAt: doc.createdAt,
-      },
-    });
+    // Saving the same link again just returns the one already saved
+    const existing = await SavedResource.findOne({ user, url }).lean();
+    if (existing) return res.json({ item: resourceItem(existing) });
+
+    if ((await SavedResource.countDocuments({ user })) >= MAX_RESOURCES) {
+      throw new ApiError(409, 'You have reached the limit of saved links. Remove some first.');
+    }
+
+    const doc = await SavedResource.create({ user, title, url, note, source });
+    res.status(201).json({ item: resourceItem(doc.toObject()) });
   })
 );
 
@@ -117,30 +86,20 @@ router.delete(
   asyncHandler(async (req, res) => {
     const { type, id } = req.params;
     const user = req.user._id;
-    let result;
 
     if (type === 'career') {
-      result = await SavedCareer.deleteOne({ user, careerId: id });
+      await SavedCareer.deleteOne({ user, careerId: id });
     } else if (type === 'university') {
-      result = await SavedUniversity.deleteOne({ user, universityId: id });
-    } else if (type === 'program') {
-      result = await SavedProgram.deleteOne({ user, programId: id });
-    } else if (type === 'research' || type === 'job') {
-      const resourceType = type === 'research' ? 'Research' : 'Job';
-      result = await SavedResource.deleteOne({ user, resourceType, referenceId: id });
+      await SavedUniversity.deleteOne({ user, universityId: id });
+    } else if (type === 'resource') {
+      if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Saved item not found.');
+      await SavedResource.deleteOne({ _id: id, user });
     } else {
-      throw new ApiError(400, 'Unknown saved-item type.');
+      throw new ApiError(400, 'Unknown type.');
     }
 
-    if (!result.deletedCount) throw new ApiError(404, 'Saved item not found.');
-    res.json({ deleted: true });
+    res.json({ removed: true });
   })
 );
 
 export default router;
-await saveResource({
-  type: 'Research',
-  referenceId: project.id,
-  title: project.title,
-  subtitle: project.category,
-});

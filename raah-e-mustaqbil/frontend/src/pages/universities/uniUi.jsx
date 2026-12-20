@@ -7,15 +7,17 @@ export const FIELD_LABELS = {
   business: 'Business & Management',
   sciences: 'Natural Sciences',
   social: 'Social Sciences & Law',
+  health: 'Medicine & Health Sciences',
 };
 
 export const SECTOR_LABELS = { public: 'Public', private: 'Private' };
 
-export const formatFee = (n) => `PKR ${Number(n).toLocaleString('en-US')}`;
+export const formatFee = (n) => (n == null ? 'Not read yet' : `PKR ${Number(n).toLocaleString('en-US')}`);
 
 export function formatDeadline(iso) {
+  if (!iso) return 'Not read yet';
   const d = new Date(`${iso}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return '';
+  if (Number.isNaN(d.getTime())) return 'Not read yet';
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
@@ -35,10 +37,11 @@ export const ELIGIBILITY = {
   likely: { label: 'Likely eligible', color: GREEN, bg: 'var(--soft-green)', bar: GREEN },
   borderline: { label: 'Borderline', color: '#8A6420', bg: 'rgba(185,135,59,0.16)', bar: AMBER },
   unlikely: { label: 'Unlikely', color: '#A5453E', bg: 'rgba(192,82,74,0.14)', bar: RED },
+  unknown: { label: 'Not estimated', color: 'var(--text-muted)', bg: 'var(--bg-surface-elevated)', bar: 'var(--text-muted)' },
 };
 
 export function EligibilityBadge({ value }) {
-  const e = ELIGIBILITY[value] ?? ELIGIBILITY.borderline;
+  const e = ELIGIBILITY[value] ?? ELIGIBILITY.unknown;
   return (
     <span
       className="inline-block px-2 py-0.5 rounded border text-[10px] font-semibold whitespace-nowrap"
@@ -53,6 +56,7 @@ export const gapColor = (gap) => (gap >= 0 ? GREEN : RED);
 
 /** Bar for the student's estimated aggregate, with a marker at last year's closing merit. Scale: 50% to 100%. */
 export function MeritBar({ aggregate, merit, eligibility, width = 110 }) {
+  if (aggregate == null || merit == null) return null;
   const pos = (v) => `${Math.max(0, Math.min(100, ((v - 50) / 50) * 100))}%`;
   return (
     <div
@@ -83,9 +87,9 @@ export function dataTitle(u) {
     case 'live':
       return `Read from the university website${when ? ` on ${when}` : ''}. Please confirm with the admissions office.`;
     case 'partial':
-      return `Some values were read from the university website${when ? ` on ${when}` : ''}; the rest are sample values.`;
+      return `Some values were read from the university website${when ? ` on ${when}` : ''}; the rest are not yet available.`;
     default:
-      return 'Sample values: merit, fee and deadline have not been checked against the university website.';
+      return 'Not read from the university website yet.';
   }
 }
 

@@ -90,12 +90,12 @@ export default function UniversityDetailsPage() {
   }
 
   const { university: u, estimate, meta } = data;
+  const merit = u.lastMerit ?? estimate?.lastMerit ?? null;
 
   return (
     <div className="max-w-3xl mx-auto">
       <Link to="/universities" className="text-xs text-[var(--text-secondary)] underline underline-offset-2">← University Match</Link>
 
-      {/* Header */}
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-[var(--text-main)]">{u.name}</h1>
@@ -113,7 +113,6 @@ export default function UniversityDetailsPage() {
         </button>
       </div>
 
-      {/* Data status */}
       <Panel className="mt-4 p-4 flex items-start gap-3">
         <DataChip university={u} />
         <div className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
@@ -150,19 +149,17 @@ export default function UniversityDetailsPage() {
         </div>
       </Panel>
 
-      {/* Key facts */}
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Fact label="Fee / semester">{formatFee(u.feePerSemester)}</Fact>
         <Fact label="Deadline">{formatDeadline(u.deadline)}</Fact>
-        <Fact label="Last merit">{u.lastMerit ?? estimate?.lastMerit}%</Fact>
-        <Fact label="Entry test">{u.testName ?? 'None'}</Fact>
+        <Fact label="Last merit">{merit != null ? `${merit}%` : 'Not read yet'}</Fact>
+        <Fact label="Entry test">{u.testName ?? 'Not read yet'}</Fact>
         {u.testDate && <Fact label="Entry test date">{formatDeadline(u.testDate)}</Fact>}
       </div>
 
-      {/* The student's own estimate */}
       <Panel className="mt-4 p-5">
         <h2 className="text-xs font-bold text-[var(--text-main)]">How your estimate is worked out</h2>
-        {estimate ? (
+        {estimate && estimate.aggregate != null ? (
           <>
             <table className="mt-3 w-full text-xs">
               <thead>
@@ -196,12 +193,13 @@ export default function UniversityDetailsPage() {
           </>
         ) : (
           <p className="mt-2 text-xs text-[var(--text-secondary)]">
-            Enter your marks in <Link to="/universities" className="underline underline-offset-2 font-medium">University Match</Link> and your estimate for this university will appear here.
+            {merit == null || !u.weights
+              ? 'The merit and weighting for this university have not been read from its website yet, so no estimate can be made.'
+              : <>Enter your marks in <Link to="/universities" className="underline underline-offset-2 font-medium">University Match</Link> and your estimate for this university will appear here.</>}
           </p>
         )}
       </Panel>
 
-      {/* Programmes read from the website */}
       {u.programs?.length > 0 && (
         <Panel className="mt-4 p-5">
           <h2 className="text-xs font-bold text-[var(--text-main)]">Programs listed on the website</h2>
@@ -214,7 +212,6 @@ export default function UniversityDetailsPage() {
         </Panel>
       )}
 
-      {/* Fields */}
       <Panel className="mt-4 p-5">
         <h2 className="text-xs font-bold text-[var(--text-main)]">Fields offered</h2>
         <div className="mt-2.5 flex flex-wrap gap-1.5">

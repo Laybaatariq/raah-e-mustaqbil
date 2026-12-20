@@ -29,11 +29,13 @@ import HistoryPage from './pages/history/HistoryPage';
 import SavedItemsPage from './pages/saved/SavedItemsPage';
 import ReportsPage from './pages/reports/ReportsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
+import ProgramsPage from './pages/programs/ProgramsPage';
 
 const implemented = new Set([
   '/dashboard',
   '/career',
   '/universities',
+  '/programs',
   '/decision-log',
   '/history',
   '/saved',
@@ -70,6 +72,7 @@ function App() {
                 <Route path="/career" element={<CareerDiscoveryPage />} />
                 <Route path="/universities" element={<UniversityMatchPage />} />
                 <Route path="/universities/:id" element={<UniversityDetailsPage />} />
+                <Route path="/programs" element={<ProgramsPage />} />
                 <Route path="/decision-log" element={<DecisionJournalPage />} />
                 <Route path="/history" element={<HistoryPage />} />
                 <Route path="/saved" element={<SavedItemsPage />} />

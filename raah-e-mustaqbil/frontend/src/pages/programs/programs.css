@@ -9,6 +9,14 @@
 .programs-refresh:disabled { cursor: wait; opacity: .65; }
 .programs-source-note { display: flex; align-items: flex-start; gap: 8px; margin: 13px 0 10px; padding: 9px 11px; border: 1px solid var(--border-line); border-radius: 7px; background: var(--bg-surface-elevated); color: var(--text-secondary); font-size: 10px; line-height: 1.55; }
 .programs-source-note svg { flex: 0 0 auto; margin-top: 1px; color: var(--text-muted); }
+.programs-personalized { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 0; padding: 13px 14px; border: 1px solid var(--border-line); border-radius: 8px; background: var(--bg-surface); }
+.programs-personalized h2 { margin: 0; font-size: 12px; font-weight: 700; }
+.programs-personalized p { margin: 4px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
+.programs-career-choices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.programs-career-choice { min-height: 29px; padding: 0 9px; border: 1px solid var(--border-line); border-radius: 5px; background: var(--bg-surface-elevated); color: var(--text-secondary); font-size: 10px; cursor: pointer; }
+.programs-career-choice:hover, .programs-career-choice.is-active { border-color: var(--primary-green); background: var(--soft-green); color: var(--primary-green); }
+.programs-career-empty { max-width: 430px; }
+.programs-career-empty a { color: var(--primary-green); text-decoration: underline; text-underline-offset: 2px; }
 .programs-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 16px; }
 .programs-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border: 1px solid transparent; border-radius: 4px; font-size: 9px; line-height: 1.2; white-space: nowrap; }
 .programs-badge-source { border-color: color-mix(in srgb, var(--success) 22%, transparent); background: var(--success-soft); color: var(--success); }
@@ -59,6 +67,8 @@
 @media (max-width: 760px) {
   .programs-header { flex-direction: column; }
   .programs-refresh { align-self: flex-start; }
+  .programs-personalized { align-items: flex-start; flex-direction: column; }
+  .programs-career-choices { justify-content: flex-start; }
   .programs-filters { grid-template-columns: 1fr 1fr; }
   .programs-search { grid-column: 1 / -1; }
 }

@@ -9,74 +9,54 @@ import ResultsTable from './ResultsTable';
 import CompareTable from './CompareTable';
 import { formatCheckedDate } from './uniUi';
 
-const EMPTY_FORM = {
-  studyLevel: 'undergraduate',
-  matricMarks: '',
-  interMarks: '',
-  cgpa: '',
-  testPercent: '',
-  field: 'any',
-  city: 'any',
-  sector: 'any',
-};
-
+const EMPTY_FORM = { matricMarks: '', interMarks: '', testPercent: '', field: 'any', city: 'any', sector: 'any', maxFee: '' };
 const MAX_COMPARE = 3;
 const MAX_POLLS = 8;
 
 const SORTS = [
-  { id: 'gap', label: 'Merit gap (best first)', compare: (a, b) => b.gap - a.gap },
-  { id: 'fee', label: 'Fee (lowest first)', compare: (a, b) => a.feePerSemester - b.feePerSemester },
-  { id: 'deadline', label: 'Deadline (earliest first)', compare: (a, b) => a.deadline.localeCompare(b.deadline) },
+  { id: 'gap', label: 'Merit gap (best first)', compare: (a, b) => (b.gap ?? -999) - (a.gap ?? -999) },
+  { id: 'fee', label: 'Fee (lowest first)', compare: (a, b) => (a.feePerSemester ?? Infinity) - (b.feePerSemester ?? Infinity) },
+  { id: 'deadline', label: 'Deadline (earliest first)', compare: (a, b) => (a.deadline ?? '').localeCompare(b.deadline ?? '') },
   { id: 'name', label: 'Name (A–Z)', compare: (a, b) => a.shortName.localeCompare(b.shortName) },
 ];
 
+const cleanFee = (v) => String(v ?? '').replace(/[,\s]/g, '');
+
 const toForm = (c) => ({
-  studyLevel: c.studyLevel ?? 'undergraduate',
-  matricMarks: c.matricMarks == null ? '' : String(c.matricMarks),
-  interMarks: c.interMarks == null ? '' : String(c.interMarks),
-  cgpa: c.cgpa == null ? '' : String(c.cgpa),
-  testPercent: c.testPercent == null ? '' : String(c.testPercent),
-  field: c.field ?? 'any',
-  city: c.city ?? 'any',
-  sector: c.sector ?? 'any',
+  matricMarks: String(c.matricMarks),
+  interMarks: String(c.interMarks),
+  testPercent: String(c.testPercent),
+  field: c.field,
+  city: c.city,
+  sector: c.sector,
+  maxFee: c.maxFee == null ? '' : String(c.maxFee),
 });
 
 const toCriteria = (f) => ({
-  studyLevel: f.studyLevel,
-  ...(f.studyLevel === 'undergraduate'
-    ? {
-        matricMarks: Number(f.matricMarks),
-        interMarks: Number(f.interMarks),
-      }
-    : {
-        cgpa: Number(f.cgpa),
-      }),
+  matricMarks: Number(f.matricMarks),
+  interMarks: Number(f.interMarks),
   testPercent: Number(f.testPercent),
   field: f.field,
   city: f.city,
   sector: f.sector,
+  maxFee: cleanFee(f.maxFee) === '' ? null : Number(cleanFee(f.maxFee)),
 });
 
 function validate(f) {
   const errors = {};
-
   const check = (key, label, max) => {
     if (f[key] === '') errors[key] = `Enter your ${label}.`;
-    else if (!Number.isFinite(Number(f[key])) || Number(f[key]) < 0) {
-      errors[key] = 'Enter a number, 0 or more.';
-    } else if (Number(f[key]) > max) {
-      errors[key] = `This cannot be more than ${max}.`;
-    }
+    else if (!Number.isFinite(Number(f[key])) || Number(f[key]) < 0) errors[key] = 'Enter a number, 0 or more.';
+    else if (Number(f[key]) > max) errors[key] = `This cannot be more than ${max}.`;
   };
-
-  if (f.studyLevel === 'undergraduate') {
-    check('matricMarks', 'Matric marks', 1100);
-    check('interMarks', 'Inter marks', 1100);
-  } else {
-    check('cgpa', 'Bachelor / BS CGPA', 4);
-  }
-
+  check('matricMarks', 'Matric marks', 1100);
+  check('interMarks', 'Inter marks', 1100);
   check('testPercent', 'expected test %', 100);
+
+  const fee = cleanFee(f.maxFee);
+  if (fee !== '' && (!/^\d+(\.\d+)?$/.test(fee) || Number(fee) <= 0)) {
+    errors.maxFee = 'Enter an amount above 0 (for example 180000), or leave it empty.';
+  }
   return { errors, ok: Object.keys(errors).length === 0 };
 }
 
@@ -85,8 +65,8 @@ function bannerText(meta) {
   const when = formatCheckedDate(meta?.lastFetchedAt);
   if (status === 'verified') return 'Merit, fees and deadlines were checked against official sources';
   if (status === 'live') return `Merit, fees and deadlines were read from university websites${when ? ` on ${when}` : ''}. Please confirm with the admissions office`;
-  if (status === 'partial') return 'Some merit, fee and deadline values were read from university websites; the rest are sample values';
-  return 'Merit, fees and deadlines are sample values';
+  if (status === 'partial') return 'Some merit, fee and deadline values were read from university websites; the rest are not yet available';
+  return 'Official merit, fee and deadline values have not been read yet';
 }
 
 export default function UniversityMatchPage() {
@@ -123,8 +103,8 @@ export default function UniversityMatchPage() {
       setSelected((prev) => new Set([...prev].filter((id) => data.results.some((r) => r.id === id))));
       setError('');
     } catch (err) {
-      if (silent) setError(err.message);
-      else toast.error('Could not update results', err.message);
+      setError(err.message);
+      if (!silent) toast.error('Could not update results', err.message);
     } finally {
       setSubmitting(false);
       setUpdating(false);
@@ -132,7 +112,6 @@ export default function UniversityMatchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // First load: filter choices, the student's last search and saved universities
   useEffect(() => {
     (async () => {
       try {
@@ -145,12 +124,8 @@ export default function UniversityMatchPage() {
         setOptions(opts);
         setSaved(new Set(savedIds));
         if (criteria) {
-          const compatibleCriteria = {
-            ...criteria,
-            studyLevel: criteria.studyLevel ?? 'undergraduate',
-          };
-          setForm(toForm(compatibleCriteria));
-          await run(compatibleCriteria);
+          setForm(toForm(criteria));
+          await run(criteria);
         }
       } catch (err) {
         setError(err.message);
@@ -160,7 +135,6 @@ export default function UniversityMatchPage() {
     })();
   }, [run]);
 
-  // Results follow the form while the student types (a short pause after the last change)
   useEffect(() => {
     if (!dirty) return undefined;
     const { ok } = validate(form);
@@ -169,7 +143,6 @@ export default function UniversityMatchPage() {
     return () => clearTimeout(t);
   }, [form, dirty, run]);
 
-  // While live data is being read from the university websites, check back for new values
   useEffect(() => {
     if (!meta?.refreshing || pollsLeft.current <= 0 || !criteriaRef.current) return undefined;
     const t = setTimeout(() => {
@@ -233,12 +206,21 @@ export default function UniversityMatchPage() {
 
   if (loading) return <p className="text-xs text-[var(--text-muted)]">Loading University Match…</p>;
 
-  if (error && !results && !meta) {
+  if (error && !results) {
     return (
       <div className="max-w-5xl mx-auto">
-        <Panel className="p-6 text-center">
-          <p className="text-sm font-semibold text-[var(--text-main)]">We could not load University Match</p>
+        <h1 className="text-xl font-bold text-[var(--text-main)]">University Match</h1>
+        <Panel className="mt-4 p-6">
+          <p className="text-sm font-semibold text-[var(--text-main)]">Results could not be loaded</p>
           <p className="mt-1.5 text-xs text-[var(--text-secondary)]">{error}</p>
+          <button
+            type="button"
+            onClick={() => run(toCriteria(form))}
+            className="mt-4 h-8 px-4 rounded-md text-xs font-semibold text-white"
+            style={{ background: 'var(--primary-green)' }}
+          >
+            Try again
+          </button>
         </Panel>
       </div>
     );
@@ -246,13 +228,12 @@ export default function UniversityMatchPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      {/* Header */}
       <h1 className="text-xl font-bold text-[var(--text-main)]">University Match</h1>
       <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[var(--text-secondary)]">
         Estimate eligibility across universities from your marks, budget and preferences.{' '}
         {meta?.status === 'live' || meta?.status === 'verified'
           ? 'Aggregates use the weightings published by each university.'
-          : 'Aggregates use sample weightings until official formulas are verified.'}
+          : 'Aggregates appear only for universities whose published weightings have been read.'}
       </p>
       <Panel className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 text-[11px] text-[var(--text-secondary)]">
         <NavIcon name="info" size={13} className="text-[var(--text-muted)] shrink-0" />
@@ -268,12 +249,10 @@ export default function UniversityMatchPage() {
 
       <div className="mt-6 border-t" style={{ borderColor: 'var(--border-line)' }} />
 
-      {/* Criteria */}
       <div className="mt-6">
         <CriteriaForm form={form} errors={errors} options={options} submitting={submitting} onChange={onChange} onSubmit={onSubmit} />
       </div>
 
-      {/* Results */}
       <div className="mt-6">
         {!results ? (
           <Panel className="p-8 text-center">
@@ -348,8 +327,8 @@ export default function UniversityMatchPage() {
 
             <p className="mt-4 max-w-3xl text-[10px] leading-relaxed text-[var(--text-muted)]">
               Eligibility is an estimate: aggregate = matric × weight + inter × weight + test × weight, using{' '}
-              {anySample ? 'sample weights' : 'the published weights'} per university. A marker shows last year’s{' '}
-              {anySample ? 'sample ' : ''}closing merit. Always confirm with the official admissions office.
+              {anySample ? 'the weights read so far' : 'the published weights'} per university. A marker shows last year’s
+              closing merit. Always confirm with the official admissions office.
             </p>
           </>
         )}
