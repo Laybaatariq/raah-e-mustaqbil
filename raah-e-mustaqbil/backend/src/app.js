@@ -11,17 +11,25 @@ import careerRouter from './routes/career.routes.js';
 import universityRouter from './routes/university.routes.js';
 import savedItemsRouter from './routes/saved-items.routes.js';
 import programsRouter from './routes/programs.routes.js';
+import researchRouter from './routes/research.routes.js';
+import practicalRouter from './routes/practical.routes.js';
+import askRouter from './routes/ask.routes.js';
+import decisionJournalRouter from './routes/decision-journal.routes.js';
+import historyRouter from './routes/history.routes.js';
+import reportsRouter from './routes/reports.routes.js';
+import overviewRouter from './routes/overview.routes.js';
+import settingsRouter from './routes/settings.routes.js';
+import notificationsRouter from './routes/notifications.routes.js';
 
 const app = express();
 
-// Needed when deployed behind a proxy (Render, Railway) so rate limits see the real client IP.
 app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(
   cors({
     origin: env.CLIENT_URL.split(',').map((s) => s.trim()),
-    credentials: false, // tokens go in the Authorization header, not cookies
+    credentials: false,
   })
 );
 app.use(express.json({ limit: '100kb' }));
@@ -37,15 +45,21 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRouter);
-
-// The frontend currently posts sign-ups here, so keep this alias until it is switched to /api/auth/register.
 app.post('/api/student/register', ...registerRoute);
 
-// Signed-in features
 app.use('/api/career', requireAuth, careerRouter);
 app.use('/api/universities', requireAuth, universityRouter);
 app.use('/api/saved-items', requireAuth, savedItemsRouter);
 app.use('/api/programs', requireAuth, programsRouter);
+app.use('/api/research', requireAuth, researchRouter);
+app.use('/api/practical', requireAuth, practicalRouter);
+app.use('/api/ask', requireAuth, askRouter);
+app.use('/api/decision-journal', requireAuth, decisionJournalRouter);
+app.use('/api/history', requireAuth, historyRouter);
+app.use('/api/reports', requireAuth, reportsRouter);
+app.use('/api/overview', requireAuth, overviewRouter);
+app.use('/api/settings', requireAuth, settingsRouter);
+app.use('/api/notifications', requireAuth, notificationsRouter);
 
 app.use(notFound);
 app.use(errorHandler);

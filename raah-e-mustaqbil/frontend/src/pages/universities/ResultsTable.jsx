@@ -1,92 +1,151 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import NavIcon from '../../components/layout/NavIcon';
-import { Panel } from '../career/careerUi';
-import {
-  EligibilityBadge, MeritBar, DataChip, formatFee, formatDeadline, gapColor, signed, SECTOR_LABELS,
-} from './uniUi';
+import { formatFee, formatDeadline, signed, SECTOR_LABELS } from './uniUi';
 
-const th = 'py-2.5 pr-4 text-left text-[10px] font-normal text-[var(--text-muted)] whitespace-nowrap';
+const ELIGIBILITY = {
+  likely: { label: 'Likely eligible', color: 'var(--primary-green)', bg: 'var(--soft-green)' },
+  borderline: { label: 'Borderline', color: '#8A6420', bg: 'rgba(185,135,59,0.14)' },
+  unlikely: { label: 'Unlikely', color: '#A5453E', bg: 'rgba(192,82,74,0.12)' },
+  unknown: { label: 'Not estimated', color: 'var(--text-muted)', bg: 'var(--bg-surface-elevated)' },
+};
+
+const SOURCE = {
+  live: 'Read from official website',
+  partial: 'Partly confirmed',
+  sample: 'Not confirmed yet',
+};
+
+const muted = 'text-[var(--text-muted)]';
+
+function Figure({ label, children }) {
+  return (
+    <div>
+      <p className="text-[11px] text-[var(--text-muted)]">{label}</p>
+      <p className="mt-0.5 text-[13px] font-medium tabular-nums text-[var(--text-main)]">{children}</p>
+    </div>
+  );
+}
+
+function UniversityCard({ u, isSaved, isSelected, disableSelect, onToggleSave, onToggleSelect }) {
+  const elig = ELIGIBILITY[u.eligibility] ?? ELIGIBILITY.unknown;
+  const hasMerit = u.aggregate != null && u.lastMerit != null;
+  const displayMerit = u.lastMerit ?? u.approximateLastMerit;
+  const displayFee = u.feePerSemester ?? u.approximateFeePerSemester;
+  const displayDeadline = u.deadline ?? u.approximateDeadlineLabel;
+  const usesApproximation = u.lastMerit == null || u.feePerSemester == null || u.deadline == null;
+
+  return (
+    <article
+      className="flex flex-col rounded-md border p-5 bg-[var(--bg-surface)] border-[var(--border-line)]"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-[15px] font-semibold tracking-tight text-[var(--text-main)] truncate">{u.shortName}</h3>
+          <p className="mt-0.5 text-[12px] text-[var(--text-muted)] truncate">
+            {u.city} · {SECTOR_LABELS[u.sector]}
+          </p>
+        </div>
+        <span
+          className="shrink-0 rounded px-2 py-0.5 text-[11px] font-medium"
+          style={{ color: elig.color, background: elig.bg }}
+        >
+          {elig.label}
+        </span>
+      </div>
+
+      <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-4" style={{ borderColor: 'var(--border-line)' }}>
+        <Figure label="Your aggregate">
+          {u.aggregate != null ? `${u.aggregate}%` : <span className={muted}>—</span>}
+        </Figure>
+        <Figure label="Last year's merit">
+          {displayMerit != null ? (
+            <>{u.lastMerit == null && <span className={muted}>~ </span>}{displayMerit}%</>
+          ) : <span className={muted}>Not confirmed</span>}
+        </Figure>
+        <Figure label="Difference">
+          {hasMerit ? (
+            <span style={{ color: u.gap >= 0 ? 'var(--primary-green)' : '#A5453E' }}>
+              {u.lastMerit == null && <span className={muted}>~ </span>}{signed(u.gap)} points
+            </span>
+          ) : (
+            <span className={muted}>—</span>
+          )}
+        </Figure>
+        <Figure label="Fee per semester">
+          {displayFee != null ? (
+            <>{u.feePerSemester == null && <span className={muted}>~ </span>}{formatFee(displayFee)}</>
+          ) : <span className={muted}>Not confirmed</span>}
+        </Figure>
+        <Figure label="Deadline">
+          {u.deadline ? formatDeadline(u.deadline) : (
+            displayDeadline ? <span className="font-medium">{displayDeadline}</span> : <span className={muted}>Not confirmed</span>
+          )}
+        </Figure>
+        <Figure label="Source">
+          <span className="text-[12px] font-normal text-[var(--text-secondary)]">
+            {usesApproximation ? 'Approximate — verify' : (SOURCE[u.dataStatus] ?? SOURCE.sample)}
+          </span>
+        </Figure>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--border-line)' }}>
+        <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={isSelected}
+            disabled={disableSelect}
+            onChange={() => onToggleSelect(u.id)}
+            className="w-3.5 h-3.5 accent-[var(--primary-green)]"
+          />
+          Compare
+        </label>
+
+        <div className="flex items-center gap-4 text-[12px]">
+          {u.website && (
+            <a href={u.website} target="_blank" rel="noopener noreferrer" className="text-[var(--text-secondary)] underline underline-offset-2">
+              Website
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => onToggleSave(u.id)}
+            aria-pressed={isSaved}
+            className="text-[var(--text-secondary)] hover:text-[var(--text-main)]"
+          >
+            {isSaved ? 'Saved' : 'Save'}
+          </button>
+          <Link to={`/universities/${u.id}`} className="font-medium text-[var(--text-main)] hover:underline">
+            Details
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function ResultsTable({ rows, saved, selected, onToggleSave, onToggleSelect, maxSelected }) {
+  const withMerit = rows.filter((r) => r.aggregate != null && r.lastMerit != null).length;
+
   return (
-    <Panel className="overflow-x-auto">
-      <table className="w-full min-w-[840px] text-xs">
-        <thead>
-          <tr className="border-b" style={{ borderColor: 'var(--border-line)' }}>
-            <th className="w-10 pl-4" scope="col"><span className="sr-only">Compare</span></th>
-            <th className={th} scope="col">University</th>
-            <th className={th} scope="col">Est. aggregate vs last merit</th>
-            <th className={th} scope="col">Eligibility</th>
-            <th className={th} scope="col">Fee / semester</th>
-            <th className={th} scope="col">Deadline</th>
-            <th className={th} scope="col">Data</th>
-            <th className="w-8" scope="col"><span className="sr-only">Save</span></th>
-            <th className="w-16 pr-4" scope="col"><span className="sr-only">Details</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((u) => {
-            const isSaved = saved.has(u.id);
-            const isSelected = selected.has(u.id);
-            const disableSelect = !isSelected && selected.size >= maxSelected;
-            const hasMerit = u.aggregate != null && u.lastMerit != null;
-            return (
-              <tr key={u.id} className="border-b last:border-b-0 align-middle" style={{ borderColor: 'var(--border-line)' }}>
-                <td className="pl-4 py-3">
-                  <input
-                    type="checkbox"
-                    checked={isSelected}
-                    disabled={disableSelect}
-                    onChange={() => onToggleSelect(u.id)}
-                    aria-label={`Compare ${u.shortName}`}
-                    className="w-3.5 h-3.5 accent-[var(--primary-green)]"
-                  />
-                </td>
-                <td className="py-3 pr-4">
-                  <p className="font-semibold text-[var(--text-main)]">{u.shortName}</p>
-                  <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
-                    {u.city} · {SECTOR_LABELS[u.sector]}
-                  </p>
-                </td>
-                <td className="py-3 pr-4">
-                  {hasMerit ? (
-                    <>
-                      <p className="text-[11px] text-[var(--text-secondary)] whitespace-nowrap">
-                        {u.aggregate}% / {u.lastMerit}%{' '}
-                        <span style={{ color: gapColor(u.gap) }}>({signed(u.gap)})</span>
-                      </p>
-                      <MeritBar aggregate={u.aggregate} merit={u.lastMerit} eligibility={u.eligibility} />
-                    </>
-                  ) : (
-                    <p className="text-[11px] text-[var(--text-muted)] whitespace-nowrap">Merit or weights not read yet</p>
-                  )}
-                </td>
-                <td className="py-3 pr-4"><EligibilityBadge value={u.eligibility} /></td>
-                <td className="py-3 pr-4 whitespace-nowrap text-[var(--text-main)]">{formatFee(u.feePerSemester)}</td>
-                <td className="py-3 pr-4 whitespace-nowrap text-[var(--text-secondary)]">{formatDeadline(u.deadline)}</td>
-                <td className="py-3 pr-4"><DataChip university={u} /></td>
-                <td className="py-3">
-                  <button
-                    type="button"
-                    onClick={() => onToggleSave(u.id)}
-                    aria-pressed={isSaved}
-                    aria-label={isSaved ? `Remove ${u.shortName} from saved` : `Save ${u.shortName}`}
-                    className="w-7 h-7 rounded flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)]"
-                  >
-                    <NavIcon name="bookmark" size={13} className={isSaved ? 'fill-current text-[var(--primary-green)]' : ''} />
-                  </button>
-                </td>
-                <td className="py-3 pr-4 text-right">
-                  <Link to={`/universities/${u.id}`} className="text-[var(--text-main)] hover:underline whitespace-nowrap">
-                    Details
-                  </Link>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </Panel>
+    <div>
+      <p className="mb-4 text-[12px] text-[var(--text-muted)]">
+        <span className="font-medium text-[var(--text-main)]">{rows.length}</span> universities ·{' '}
+        {withMerit} with a confirmed merit figure
+      </p>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {rows.map((u) => (
+          <UniversityCard
+            key={u.id}
+            u={u}
+            isSaved={saved.has(u.id)}
+            isSelected={selected.has(u.id)}
+            disableSelect={!selected.has(u.id) && selected.size >= maxSelected}
+            onToggleSave={onToggleSave}
+            onToggleSelect={onToggleSelect}
+          />
+        ))}
+      </div>
+    </div>
   );
 }

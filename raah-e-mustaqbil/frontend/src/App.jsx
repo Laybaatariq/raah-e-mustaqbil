@@ -7,19 +7,16 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/layout/AppLayout';
 import { flatNav, extraPages } from './components/layout/navConfig';
 
-// Public pages
 import LandingPage from './pages/landing/LandingPage';
 import ServicesPage from './pages/landing/ServicesPage';
 import HowItWorksPage from './pages/landing/HowItWorksPage';
 import AboutPage from './pages/landing/AboutPage';
 import ContactPage from './pages/landing/ContactPage';
 
-// Auth pages
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 
-// Signed-in pages
 import DashboardPage from './pages/dashboard/DashboardPage';
 import CareerDiscoveryPage from './pages/career/CareerDiscoveryPage';
 import UniversityMatchPage from './pages/universities/UniversityMatchPage';
@@ -30,16 +27,22 @@ import SavedItemsPage from './pages/saved/SavedItemsPage';
 import ReportsPage from './pages/reports/ReportsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProgramsPage from './pages/programs/ProgramsPage';
+import AdmissionTrackerPage from './pages/practical/AdmissionTrackerPage';
+import SettingsPage from './pages/settings/SettingsPage';
+import NotificationsPage from './pages/notifications/NotificationsPage';
 
 const implemented = new Set([
   '/dashboard',
   '/career',
   '/universities',
   '/programs',
+  '/admissions',
   '/decision-log',
   '/history',
   '/saved',
   '/reports',
+  '/settings',
+  '/notifications',
 ]);
 
 const placeholderRoutes = [...flatNav, ...extraPages].filter(
@@ -52,7 +55,6 @@ function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Public pages */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/explore" element={<ServicesPage />} />
@@ -60,12 +62,10 @@ function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
 
-            {/* Auth */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-            {/* Signed-in app */}
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
@@ -73,17 +73,16 @@ function App() {
                 <Route path="/universities" element={<UniversityMatchPage />} />
                 <Route path="/universities/:id" element={<UniversityDetailsPage />} />
                 <Route path="/programs" element={<ProgramsPage />} />
+                <Route path="/admissions" element={<AdmissionTrackerPage />} />
                 <Route path="/decision-log" element={<DecisionJournalPage />} />
                 <Route path="/history" element={<HistoryPage />} />
                 <Route path="/saved" element={<SavedItemsPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
 
                 {placeholderRoutes.map((page) => (
-                  <Route
-                    key={page.to}
-                    path={page.to}
-                    element={<PlaceholderPage />}
-                  />
+                  <Route key={page.to} path={page.to} element={<PlaceholderPage />} />
                 ))}
               </Route>
             </Route>

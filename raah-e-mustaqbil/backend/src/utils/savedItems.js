@@ -4,15 +4,12 @@ import { UNIVERSITIES } from './universityCatalog.js';
 /**
  * Turns saved records into the one item shape the Saved Items page uses:
  *   { type, id, title, subtitle, description, url, path, savedAt }
- *   type: 'career' | 'university' | 'resource'
- *   path: a page inside the app (careers, universities); url: an outside web link (resources)
  */
 export const ITEM_TYPES = ['career', 'university', 'resource'];
 
 const careerById = new Map(CAREERS.map((c) => [c.id, c]));
 const universityById = new Map(UNIVERSITIES.map((u) => [u.id, u]));
 
-/** Returns the cleaned address if it is a normal http(s) link, otherwise null (blocks javascript: and similar). */
 export function safeHttpUrl(value) {
   try {
     const u = new URL(String(value).trim());
@@ -32,7 +29,7 @@ const hostOf = (url) => {
 
 export function careerItem(doc) {
   const c = careerById.get(doc.careerId);
-  if (!c) return null; // the career was removed from the catalogue
+  if (!c) return null;
   return {
     type: 'career',
     id: c.id,

@@ -2,12 +2,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { notificationsAPI } from '../../services/api';
+import { useToast } from '../ui/Toast';
 import NavIcon from './NavIcon';
 import { extraPages, flatNav } from './navConfig';
 
 export default function Topbar({ onMenu }) {
   const { user, logout } = useAuth();
   const { isDark, toggle } = useTheme();
+  const toast = useToast();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -25,6 +28,10 @@ export default function Topbar({ onMenu }) {
   const searchRef = useRef(null);
   const inputRef = useRef(null);
   const menuRef = useRef(null);
+  const notificationErrorShown = useRef(false);
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   const name = user?.name || 'Student';
   const firstName = name.split(' ')[0];
@@ -86,6 +93,36 @@ export default function Topbar({ onMenu }) {
     logout();
     navigate('/');
   };
+
+  useEffect(() => {
+    let active = true;
+    const loadUnreadCount = async () => {
+      try {
+        const { data } = await notificationsAPI.unreadCount();
+        if (active) {
+          setUnreadNotifications(data.unreadCount);
+          notificationErrorShown.current = false;
+        }
+      } catch (error) {
+        if (active && !notificationErrorShown.current) {
+          toastRef.current.error(
+            'Notifications unavailable',
+            error.response?.data?.error || 'Could not load your notification count.'
+          );
+          notificationErrorShown.current = true;
+        }
+      }
+    };
+
+    loadUnreadCount();
+    const timer = window.setInterval(loadUnreadCount, 60_000);
+    window.addEventListener('notifications:updated', loadUnreadCount);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('notifications:updated', loadUnreadCount);
+    };
+  }, [pathname]);
 
   const iconBtn =
     'w-9 h-9 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)] transition-colors';
@@ -174,13 +211,21 @@ export default function Topbar({ onMenu }) {
 
       {/* Right actions */}
       <div className="flex items-center gap-1 ml-auto sm:ml-0">
-        <Link to="/notifications" className={`relative ${iconBtn}`} aria-label="Notifications">
+        <Link
+          to="/notifications"
+          className={`relative ${iconBtn}`}
+          aria-label={unreadNotifications ? `${unreadNotifications} unread notifications` : 'Notifications'}
+        >
           <NavIcon name="bell" size={16} />
-          <span
-            className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full"
-            style={{ background: 'var(--primary-green)' }}
-            aria-hidden="true"
-          />
+          {unreadNotifications > 0 && (
+            <span
+              className="absolute -top-0.5 -right-1 min-w-4 h-4 px-1 rounded-full flex items-center justify-center text-[9px] font-bold text-white"
+              style={{ background: 'var(--danger)' }}
+              aria-hidden="true"
+            >
+              {unreadNotifications > 9 ? '9+' : unreadNotifications}
+            </span>
+          )}
         </Link>
 
         <button

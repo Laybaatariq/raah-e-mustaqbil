@@ -190,6 +190,12 @@ const paths = {
     </>
   ),
   moon: <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />,
+  monitor: (
+    <>
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </>
+  ),
   menu: <path d="M3 6h18M3 12h18M3 18h18" />,
   logout: (
     <>

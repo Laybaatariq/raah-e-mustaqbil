@@ -15,12 +15,24 @@ const level = (uni) => uni.levels?.undergraduate ?? {};
 
 const UI_STATUS = { live: 'live', partial: 'partial', pending: 'sample', unavailable: 'sample' };
 
+export function approximateProfile(uni) {
+  const health = uni.fields?.includes('health');
+  const publicUniversity = uni.sector === 'public';
+  return {
+    weights: { matric: 0.1, inter: 0.4, test: 0.5 },
+    lastMerit: health ? (publicUniversity ? 82 : 72) : (publicUniversity ? 75 : 65),
+    feePerSemester: health
+      ? (publicUniversity ? 120000 : 250000)
+      : (publicUniversity ? 45000 : 180000),
+    deadlineLabel: 'Usually Aug-Oct',
+  };
+}
+
 export function computeEstimate(uni, criteria) {
   const L = level(uni);
-  if (!L.canEstimate) {
-    return { parts: [], aggregate: null, lastMerit: L.lastMerit ?? null, gap: null, eligibility: 'unknown' };
-  }
-  const w = L.weights;
+  const approximate = approximateProfile(uni);
+  const w = L.weights ?? approximate.weights;
+  const lastMerit = L.lastMerit ?? approximate.lastMerit;
   const matricPct = toPercent(criteria.matricMarks);
   const interPct = toPercent(criteria.interMarks);
   const testPct = criteria.testPercent;
@@ -34,12 +46,13 @@ export function computeEstimate(uni, criteria) {
     .map((p) => ({ ...p, pct: round1(p.pct), points: round1(p.pct * p.weight) }));
 
   const aggregate = matricPct * w.matric + interPct * w.inter + testPct * w.test;
-  const gap = aggregate - L.lastMerit;
+  const gap = aggregate - lastMerit;
 
   return {
     parts,
     aggregate: round1(aggregate),
-    lastMerit: L.lastMerit,
+    lastMerit,
+    isApproximate: L.lastMerit == null || L.weights == null,
     gap: round1(gap),
     eligibility: eligibilityFor(gap),
   };
@@ -48,6 +61,7 @@ export function computeEstimate(uni, criteria) {
 // Flattens the undergraduate figures, so the frontend keeps the same field names
 export const toPublic = (uni) => {
   const L = level(uni);
+  const approximate = approximateProfile(uni);
   return {
     id: uni.id,
     name: uni.name,
@@ -59,6 +73,9 @@ export const toPublic = (uni) => {
     weights: L.weights ?? null,
     lastMerit: L.lastMerit ?? null,
     feePerSemester: L.feePerSemester ?? null,
+    approximateLastMerit: L.lastMerit == null ? approximate.lastMerit : null,
+    approximateFeePerSemester: L.feePerSemester == null ? approximate.feePerSemester : null,
+    approximateDeadlineLabel: L.deadline == null ? approximate.deadlineLabel : null,
     deadline: L.deadline ?? null,
     testDate: L.testDate ?? null,
     programs: L.programs ?? [],

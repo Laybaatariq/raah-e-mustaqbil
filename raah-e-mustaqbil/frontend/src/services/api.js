@@ -89,4 +89,19 @@ export const chatAPI = {
   getCareerRecommendations: (studentData) => api.post('/chat/careers', { studentData }),
 };
 
+export const settingsAPI = {
+  get: () => api.get('/settings'),
+  update: (settings) => api.put('/settings', settings),
+};
+
+export const notificationsAPI = {
+  list: () => api.get('/notifications'),
+  unreadCount: () => api.get('/notifications/unread-count'),
+  markRead: (id) => api.patch(`/notifications/${id}/read`),
+  markAllRead: () => api.patch('/notifications/read-all'),
+};
+
+export { api };
+export const apiClient = api;
+
 export default api;

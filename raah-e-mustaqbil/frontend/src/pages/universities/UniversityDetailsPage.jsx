@@ -90,7 +90,10 @@ export default function UniversityDetailsPage() {
   }
 
   const { university: u, estimate, meta } = data;
-  const merit = u.lastMerit ?? estimate?.lastMerit ?? null;
+  const merit = u.lastMerit ?? estimate?.lastMerit ?? u.approximateLastMerit ?? null;
+  const meritApproximate = u.lastMerit == null;
+  const fee = u.feePerSemester ?? u.approximateFeePerSemester ?? null;
+  const deadline = u.deadline ?? u.approximateDeadlineLabel ?? null;
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -150,9 +153,9 @@ export default function UniversityDetailsPage() {
       </Panel>
 
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Fact label="Fee / semester">{formatFee(u.feePerSemester)}</Fact>
-        <Fact label="Deadline">{formatDeadline(u.deadline)}</Fact>
-        <Fact label="Last merit">{merit != null ? `${merit}%` : 'Not read yet'}</Fact>
+        <Fact label="Fee / semester">{fee != null ? <>{u.feePerSemester == null && '~ '}{formatFee(fee)}</> : 'Not read yet'}</Fact>
+        <Fact label="Deadline">{u.deadline ? formatDeadline(u.deadline) : (deadline ?? 'Not read yet')}</Fact>
+        <Fact label="Last merit">{merit != null ? <>{meritApproximate && '~ '}{merit}%</> : 'Not read yet'}</Fact>
         <Fact label="Entry test">{u.testName ?? 'Not read yet'}</Fact>
         {u.testDate && <Fact label="Entry test date">{formatDeadline(u.testDate)}</Fact>}
       </div>
@@ -186,16 +189,14 @@ export default function UniversityDetailsPage() {
               </tbody>
             </table>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-              Last merit {estimate.lastMerit}% →{' '}
+              {estimate.isApproximate ? 'Approximate last merit' : 'Last merit'} {estimate.lastMerit}% →{' '}
               <span className="font-semibold" style={{ color: gapColor(estimate.gap) }}>{signed(estimate.gap)} points</span>
               <EligibilityBadge value={estimate.eligibility} />
             </p>
           </>
         ) : (
           <p className="mt-2 text-xs text-[var(--text-secondary)]">
-            {merit == null || !u.weights
-              ? 'The merit and weighting for this university have not been read from its website yet, so no estimate can be made.'
-              : <>Enter your marks in <Link to="/universities" className="underline underline-offset-2 font-medium">University Match</Link> and your estimate for this university will appear here.</>}
+            Enter your marks in <Link to="/universities" className="underline underline-offset-2 font-medium">University Match</Link> to calculate your estimated aggregate.
           </p>
         )}
       </Panel>

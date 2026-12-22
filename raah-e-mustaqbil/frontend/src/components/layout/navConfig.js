@@ -48,15 +48,15 @@ export const navGroups = [
   {
     id: 'account',
     title: 'Account',
-    items: [
-      { label: 'Profile', to: '/profile', icon: 'user' },
-      { label: 'Settings', to: '/settings', icon: 'settings' },
-    ],
+    items: [{ label: 'Settings', to: '/settings', icon: 'settings' }],
   },
 ];
 
 // Pages that are reachable but not listed in the sidebar.
-export const extraPages = [{ label: 'Notifications', to: '/notifications' }];
+export const extraPages = [
+  { label: 'Profile', to: '/profile' },
+  { label: 'Notifications', to: '/notifications' },
+];
 
 export const flatNav = navGroups.flatMap((g) =>
   g.items.map((i) => ({ ...i, group: g.title || 'Main' }))

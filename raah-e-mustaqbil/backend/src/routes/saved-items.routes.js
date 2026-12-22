@@ -9,14 +9,6 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ITEM_TYPES, careerItem, resourceItem, safeHttpUrl, universityItem } from '../utils/savedItems.js';
 
-/**
- * Saved Items (mounted at /api/saved-items, signed-in students only):
- *   GET    /                    all saved items (careers, universities, resources), newest first. ?type= filters.
- *   POST   /resources           save a web link
- *   DELETE /:type/:id           remove one saved item (type: career | university | resource)
- *
- * Careers and universities are saved from Career Discovery and University Match; this page lists them.
- */
 const MAX_RESOURCES = 200;
 
 const resourceSchema = z.object({
@@ -68,7 +60,6 @@ router.post(
     const note = String(req.body.note ?? '').trim();
     const source = String(req.body.source ?? '').trim();
 
-    // Saving the same link again just returns the one already saved
     const existing = await SavedResource.findOne({ user, url }).lean();
     if (existing) return res.json({ item: resourceItem(existing) });
 
