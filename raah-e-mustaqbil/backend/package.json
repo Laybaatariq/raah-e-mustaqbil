@@ -9,8 +9,8 @@
     "dev": "node --watch src/server.js",
     "seed": "node src/seed/seed.js",
     "sync:scoring": "node scripts/syncScoring.js",
-    "test:unit": "node --test test/careerScoring.test.js test/skillGap.test.js",
-    "test": "node --test test/careerScoring.test.js test/skillGap.test.js test/career.api.test.js"
+    "test:unit": "node --test test/careerScoring.test.js test/skillGap.test.js test/programFilters.test.js",
+    "test": "node --test test/careerScoring.test.js test/skillGap.test.js test/programFilters.test.js test/career.api.test.js"
   },
   "engines": {
     "node": ">=18.11"

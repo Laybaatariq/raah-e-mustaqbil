@@ -1,5 +1,5 @@
 import { CAREERS } from './careerCatalog.js';
-import { CITIES } from './universityCatalog.js';
+import { CITIES, FIELDS, SECTORS, UNIVERSITIES, UNIVERSITY_IDS } from './universityCatalog.js';
 
 // Degree prefix at the start of a programme name, e.g. "BS Data Science" -> "BS"
 const DEGREE = /^(BS|BSc|B\.Sc|BE|B\.E|BEng|BBA|B\.Com|BCom|BArch|B\.Arch|MBBS|BDS|Pharm\.D|DVM|BSN|BEd|B\.Ed|LLB|BA|MBA|MS|MSc|MPhil)\b/i;
@@ -77,6 +77,7 @@ export function buildPrograms(universities) {
         university: u.shortName,
         city: u.city,
         sector: u.sector,
+        fields: u.fields ?? [],
         website,
         sourceUrl: ug.sources?.[0] ?? website,
         lastChecked: ug.fetchedAt ?? null,
@@ -92,14 +93,28 @@ export function programOptions() {
   return {
     careers: [...CAREERS].map((c) => ({ id: c.id, title: c.title })).sort((a, b) => a.title.localeCompare(b.title)),
     cities: CITIES,
+    fields: FIELDS,
+    sectors: SECTORS,
+    universities: UNIVERSITIES.map((u) => ({ id: u.id, shortName: u.shortName })),
   };
 }
 
-export function filterPrograms(rows, { career, city, q }) {
+export function filterPrograms(rows, { career, city, q, universities, field, sector }) {
   const text = String(q ?? '').trim().toLowerCase().slice(0, 80);
+  const hasUniversityFilter = String(universities ?? '').trim().length > 0;
+  const universityIds = new Set(
+    String(universities ?? '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => UNIVERSITY_IDS.has(id))
+      .slice(0, 3)
+  );
   return rows
     .filter((r) => (!career || career === 'any' || r.careers.some((c) => c.id === career)))
     .filter((r) => (!city || city === 'any' || r.city === city))
+    .filter((r) => !hasUniversityFilter || universityIds.has(r.universityId))
+    .filter((r) => (!field || field === 'any' || r.fields?.includes(field)))
+    .filter((r) => (!sector || sector === 'any' || r.sector === sector))
     .filter((r) => !text || `${r.name} ${r.university}`.toLowerCase().includes(text))
     .sort((a, b) => a.university.localeCompare(b.university) || a.name.localeCompare(b.name));
 }

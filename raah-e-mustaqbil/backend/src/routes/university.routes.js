@@ -82,6 +82,25 @@ router.post(
 );
 
 router.get(
+  '/match/latest',
+  asyncHandler(async (req, res) => {
+    const saved = await UniversityCriteria.findOne({ user: req.user._id }).lean();
+    if (!saved?.criteria) return res.json({ match: null });
+
+    const unis = await getUniversities();
+    const results = matchUniversities(saved.criteria, unis);
+    res.json({
+      match: {
+        criteria: saved.criteria,
+        total: results.length,
+        results,
+        meta: dataMeta(unis, refreshStatus().running),
+      },
+    });
+  })
+);
+
+router.get(
   '/status',
   asyncHandler(async (req, res) => {
     res.json(dataMeta(await getUniversities(), refreshStatus().running));

@@ -28,15 +28,24 @@ import ReportsPage from './pages/reports/ReportsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProgramsPage from './pages/programs/ProgramsPage';
 import AdmissionTrackerPage from './pages/practical/AdmissionTrackerPage';
+import EntryTestsPage from './pages/practical/EntryTestsPage';
+import ScholarshipsPage from './pages/practical/ScholarshipsPage';
+import ResearchPage from './pages/research/ResearchPage';
+import HumraahiPage from './pages/HumraahiPage';
 import SettingsPage from './pages/settings/SettingsPage';
 import NotificationsPage from './pages/notifications/NotificationsPage';
 
 const implemented = new Set([
   '/dashboard',
+  '/overview',
   '/career',
   '/universities',
   '/programs',
   '/admissions',
+  '/test-calendar',
+  '/scholarships',
+  '/research',
+  '/humraahi',
   '/decision-log',
   '/history',
   '/saved',
@@ -69,11 +78,16 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/overview" element={<DashboardPage />} />
                 <Route path="/career" element={<CareerDiscoveryPage />} />
                 <Route path="/universities" element={<UniversityMatchPage />} />
                 <Route path="/universities/:id" element={<UniversityDetailsPage />} />
                 <Route path="/programs" element={<ProgramsPage />} />
                 <Route path="/admissions" element={<AdmissionTrackerPage />} />
+                <Route path="/test-calendar" element={<EntryTestsPage />} />
+                <Route path="/scholarships" element={<ScholarshipsPage />} />
+                <Route path="/research" element={<ResearchPage />} />
+                <Route path="/humraahi" element={<HumraahiPage />} />
                 <Route path="/decision-log" element={<DecisionJournalPage />} />
                 <Route path="/history" element={<HistoryPage />} />
                 <Route path="/saved" element={<SavedItemsPage />} />

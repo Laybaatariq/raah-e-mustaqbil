@@ -23,3 +23,5 @@ export const refreshScholarships = () => call(api.post('/practical/scholarships/
 export const getEntryTests = () => call(api.get('/practical/entry-tests'));
 export const refreshEntryTest = (key) => call(api.post(`/practical/entry-tests/${key}/refresh`));
 export const askOfficial = (body) => call(api.post('/ask', body));
+export const getHumraahiStatus = () => call(api.get('/ask/chat/status'));
+export const sendHumraahiMessage = (body) => call(api.post('/ask/chat', body));

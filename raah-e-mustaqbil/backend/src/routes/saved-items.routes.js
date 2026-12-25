@@ -3,11 +3,14 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { validate } from '../middleware/validate.js';
 import { SavedCareer } from '../models/SavedCareer.js';
+import { SavedIdea } from '../models/SavedIdea.js';
 import { SavedResource } from '../models/SavedResource.js';
 import { SavedUniversity } from '../models/SavedUniversity.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { ITEM_TYPES, careerItem, resourceItem, safeHttpUrl, universityItem } from '../utils/savedItems.js';
+import {
+  ITEM_TYPES, careerItem, researchIdeaItem, resourceItem, safeHttpUrl, universityItem,
+} from '../utils/savedItems.js';
 
 const MAX_RESOURCES = 200;
 
@@ -32,15 +35,17 @@ router.get(
 
     const user = req.user._id;
     const want = (t) => !type || type === t;
-    const [careers, universities, resources] = await Promise.all([
+    const [careers, universities, ideas, resources] = await Promise.all([
       want('career') ? SavedCareer.find({ user }).lean() : [],
       want('university') ? SavedUniversity.find({ user }).lean() : [],
+      want('idea') ? SavedIdea.find({ user }).lean() : [],
       want('resource') ? SavedResource.find({ user }).lean() : [],
     ]);
 
     const items = [
       ...careers.map(careerItem),
       ...universities.map(universityItem),
+      ...ideas.map(researchIdeaItem),
       ...resources.map(resourceItem),
     ]
       .filter(Boolean)
@@ -82,6 +87,8 @@ router.delete(
       await SavedCareer.deleteOne({ user, careerId: id });
     } else if (type === 'university') {
       await SavedUniversity.deleteOne({ user, universityId: id });
+    } else if (type === 'idea') {
+      await SavedIdea.deleteOne({ user, 'idea.id': id });
     } else if (type === 'resource') {
       if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Saved item not found.');
       await SavedResource.deleteOne({ _id: id, user });

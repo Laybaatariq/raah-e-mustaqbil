@@ -52,6 +52,14 @@ export async function runMatch(criteria) {
   }
 }
 
+export async function getLatestMatch() {
+  try {
+    return (await client.get('/universities/match/latest')).data.match;
+  } catch (err) {
+    return fail(err);
+  }
+}
+
 export async function getSaved() {
   try {
     return (await client.get('/universities/saved')).data.items;

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Panel, Chip } from '../career/careerUi';
 import {
   EligibilityBadge, formatFee, formatDeadline, gapColor, signed, FIELD_LABELS, SECTOR_LABELS,
@@ -8,14 +9,23 @@ const pct = (n) => `${Math.round(n * 100)}%`;
 const show = (v, f = (x) => x) => (v == null ? '—' : f(v));
 const rowLabel = 'align-top py-2.5 pr-4 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)] w-32 text-left';
 
-export default function CompareTable({ rows, onClear }) {
+export default function CompareTable({ rows, onClear, programsHref, matchCriteria }) {
   return (
     <Panel className="p-4 sm:p-5 overflow-x-auto">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-xs font-bold text-[var(--text-main)]">Comparing {rows.length} universities</h3>
-        <button type="button" onClick={onClear} className="text-[11px] text-[var(--text-secondary)] underline underline-offset-2">
-          Clear selection
-        </button>
+        <div className="flex items-center gap-3">
+          <Link
+            to={programsHref}
+            state={{ universityMatchCriteria: matchCriteria }}
+            className="text-[11px] font-medium text-[var(--primary-green)] hover:underline"
+          >
+            View their programmes
+          </Link>
+          <button type="button" onClick={onClear} className="text-[11px] text-[var(--text-secondary)] underline underline-offset-2">
+            Clear selection
+          </button>
+        </div>
       </div>
       <table className="min-w-[520px] w-full text-xs text-[var(--text-secondary)]">
         <thead>

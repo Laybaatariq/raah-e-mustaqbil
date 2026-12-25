@@ -5,7 +5,7 @@ export const navGroups = [
   {
     id: 'main',
     title: null,
-    items: [{ label: 'Dashboard', to: '/dashboard', icon: 'dashboard' }],
+    items: [{ label: 'Overview', to: '/overview', icon: 'dashboard' }],
   },
   {
     id: 'discover',

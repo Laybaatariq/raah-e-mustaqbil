@@ -52,6 +52,11 @@ export default function EntryTestsPage() {
       <p className="mt-1.5 max-w-xl text-xs text-[var(--text-secondary)]">
         Registration windows, test dates and fees are read from each test’s official site. Missing details show approximate ranges that must be verified.
       </p>
+      {!data.liveConfigured && (
+        <p className="mt-3 rounded-md border px-3 py-2 text-[11px] leading-relaxed text-[var(--text-secondary)]" style={{ borderColor: 'var(--border-line)', background: 'var(--bg-surface)' }}>
+          Live entry-test updates and official-site answers need Gemini configured with <code>GEMINI_API_KEY</code> and an official-site search key (<code>TAVILY_API_KEY</code> or <code>SERPER_API_KEY</code>) in the backend environment. Keep these keys server-side.
+        </p>
+      )}
 
       <div className="mt-6 space-y-4">
         {data.tests.map((t) => (
@@ -112,11 +117,15 @@ export default function EntryTestsPage() {
                 {busyKey === t.key ? 'Reading…' : 'Refresh from website'}
               </button>
             </div>
-
-            <AskPanel scope="tests" testKey={t.key} placeholder={`Ask about ${t.name}`} />
           </Panel>
         ))}
       </div>
+
+      <AskPanel
+        scope="tests"
+        tests={data.tests}
+        placeholder="Ask about dates, fees, registration, or any entry test…"
+      />
     </div>
   );
 }

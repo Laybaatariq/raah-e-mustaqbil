@@ -76,6 +76,7 @@ export default function UniversityMatchPage() {
   const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState({});
   const [results, setResults] = useState(null);
+  const [resultCriteria, setResultCriteria] = useState(null);
   const [meta, setMeta] = useState(null);
   const [saved, setSaved] = useState(() => new Set());
   const [selected, setSelected] = useState(() => new Set());
@@ -99,6 +100,7 @@ export default function UniversityMatchPage() {
     try {
       const data = await universityService.runMatch(criteria);
       setResults(data.results);
+      setResultCriteria(criteria);
       setMeta(data.meta);
       setSelected((prev) => new Set([...prev].filter((id) => data.results.some((r) => r.id === id))));
       setError('');
@@ -195,6 +197,10 @@ export default function UniversityMatchPage() {
       return next;
     });
 
+  useEffect(() => {
+    if (selected.size < 2) setComparing(false);
+  }, [selected.size]);
+
   const sorted = useMemo(() => {
     if (!results) return [];
     const cmp = SORTS.find((s) => s.id === sortId).compare;
@@ -202,6 +208,13 @@ export default function UniversityMatchPage() {
   }, [results, sortId]);
 
   const compareRows = sorted.filter((r) => selected.has(r.id));
+  const programParams = new URLSearchParams({
+    universities: compareRows.map((university) => university.id).join(','),
+    city: resultCriteria?.city ?? 'any',
+    field: resultCriteria?.field ?? 'any',
+    sector: resultCriteria?.sector ?? 'any',
+  });
+  const programsHref = `/programs?${programParams.toString()}`;
   const anySample = results?.some((r) => r.dataStatus !== 'live' && r.dataStatus !== 'verified');
 
   if (loading) return <p className="text-xs text-[var(--text-muted)]">Loading University Match…</p>;
@@ -294,17 +307,47 @@ export default function UniversityMatchPage() {
               </Panel>
             ) : (
               <>
-                {selected.size >= 2 && (
-                  <div className="mb-3 flex items-center gap-3 text-[11px]">
+                <div className="mb-4 flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4" style={{ borderColor: 'var(--border-line)', background: 'var(--bg-surface)' }}>
+                  <div>
+                    <p className="text-xs font-semibold text-[var(--text-main)]">
+                      Compare universities <span className="ml-1 font-normal text-[var(--text-muted)]">{selected.size}/{MAX_COMPARE} selected</span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                      Select at least 2 universities to compare them side by side.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {selected.size > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => { setSelected(new Set()); setComparing(false); }}
+                        className="h-9 rounded-md px-3 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)]"
+                      >
+                        Clear selection
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => setComparing((c) => !c)}
-                      className="h-8 px-3 rounded-md text-xs font-semibold text-white"
+                      onClick={() => setComparing((current) => !current)}
+                      disabled={selected.size < 2}
+                      aria-expanded={comparing}
+                      aria-controls="university-comparison"
+                      className="h-9 rounded-md px-3.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45"
                       style={{ background: 'var(--primary-green)' }}
                     >
                       {comparing ? 'Hide comparison' : `Compare selected (${selected.size})`}
                     </button>
-                    <span className="text-[var(--text-muted)]">Select up to {MAX_COMPARE} universities.</span>
+                  </div>
+                </div>
+
+                {comparing && compareRows.length >= 2 && (
+                  <div id="university-comparison" className="mt-4">
+                    <CompareTable
+                      rows={compareRows}
+                      programsHref={programsHref}
+                      matchCriteria={resultCriteria}
+                      onClear={() => { setSelected(new Set()); setComparing(false); }}
+                    />
                   </div>
                 )}
 
@@ -316,12 +359,6 @@ export default function UniversityMatchPage() {
                   onToggleSelect={toggleSelect}
                   maxSelected={MAX_COMPARE}
                 />
-
-                {comparing && compareRows.length >= 2 && (
-                  <div className="mt-4">
-                    <CompareTable rows={compareRows} onClear={() => { setSelected(new Set()); setComparing(false); }} />
-                  </div>
-                )}
               </>
             )}
 

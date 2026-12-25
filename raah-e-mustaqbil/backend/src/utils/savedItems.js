@@ -5,7 +5,7 @@ import { UNIVERSITIES } from './universityCatalog.js';
  * Turns saved records into the one item shape the Saved Items page uses:
  *   { type, id, title, subtitle, description, url, path, savedAt }
  */
-export const ITEM_TYPES = ['career', 'university', 'resource'];
+export const ITEM_TYPES = ['career', 'university', 'idea', 'resource'];
 
 const careerById = new Map(CAREERS.map((c) => [c.id, c]));
 const universityById = new Map(UNIVERSITIES.map((u) => [u.id, u]));
@@ -53,6 +53,21 @@ export function universityItem(doc) {
     description: '',
     url: null,
     path: `/universities/${u.id}`,
+    savedAt: doc.createdAt,
+  };
+}
+
+export function researchIdeaItem(doc) {
+  const idea = doc.idea;
+  if (!idea?.id || !idea.title) return null;
+  return {
+    type: 'idea',
+    id: idea.id,
+    title: idea.title,
+    subtitle: [idea.scope?.toUpperCase(), idea.domain].filter(Boolean).join(' · ') || 'Research idea',
+    description: idea.summary || '',
+    url: null,
+    path: '/research',
     savedAt: doc.createdAt,
   };
 }

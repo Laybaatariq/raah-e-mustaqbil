@@ -7,7 +7,7 @@ const router = Router();
 
 router.get('/options', (req, res) => res.json(programOptions()));
 
-// GET /api/programs?career=&city=&q=
+// GET /api/programs?career=&city=&q=&universities=&field=&sector=
 router.get(
   '/',
   asyncHandler(async (req, res) => {

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { getPrograms, getProgramOptions } from '../../services/programService';
 import { saveResource } from '../../services/savedItemsService';
 import { getLatest } from '../../services/careerService';
@@ -96,10 +96,19 @@ function ProgramCard({ p, saved, onSave }) {
 
 export default function ProgramsPage() {
   const toast = useToast();
-  const [options, setOptions] = useState({ careers: [], cities: [] });
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const [options, setOptions] = useState({ careers: [], cities: [], fields: [], sectors: [], universities: [] });
   const [careerMatches, setCareerMatches] = useState([]);
   const [careerError, setCareerError] = useState('');
-  const [filters, setFilters] = useState({ q: '', career: 'any', city: 'any' });
+  const [filters, setFilters] = useState(() => ({
+    q: '',
+    career: 'any',
+    city: searchParams.get('city') || 'any',
+    field: searchParams.get('field') || 'any',
+    sector: searchParams.get('sector') || 'any',
+    universities: searchParams.get('universities') || '',
+  }));
   const [data, setData] = useState({ total: 0, count: 0, items: [] });
   const [savedIds, setSavedIds] = useState(new Set());
   const [error, setError] = useState('');
@@ -153,6 +162,28 @@ export default function ProgramsPage() {
 
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
   const visibleItems = savedOnly ? data.items.filter((p) => savedIds.has(p.id)) : data.items;
+  const selectedUniversityIds = filters.universities.split(',').filter(Boolean);
+  const selectedUniversityNames = selectedUniversityIds.map(
+    (id) => options.universities.find((university) => university.id === id)?.shortName || id
+  );
+  const matchCriteria = location.state?.universityMatchCriteria;
+  const selectedField = options.fields.find((field) => field.id === filters.field)?.label;
+  const matchDetails = [
+    matchCriteria && `Matric ${matchCriteria.matricMarks}/1100`,
+    matchCriteria && `Inter ${matchCriteria.interMarks}/1100`,
+    matchCriteria && `entry test ${matchCriteria.testPercent}%`,
+    selectedField && `field ${selectedField}`,
+    filters.city !== 'any' && `city ${filters.city}`,
+    filters.sector !== 'any' && `${filters.sector} sector`,
+  ].filter(Boolean);
+  const clearMatchFilters = () => setFilters((current) => ({
+    ...current,
+    city: 'any',
+    field: 'any',
+    sector: 'any',
+    universities: '',
+  }));
+  const noMatchingPrograms = !loading && data.count === 0;
 
   return (
     <div className="programs-page">
@@ -171,6 +202,19 @@ export default function ProgramsPage() {
         <NavIcon name="info" size={13} />
         Career matches are estimates based on programme names unless separately verified. Always confirm admission requirements on the university website.
       </div>
+
+      {selectedUniversityIds.length > 0 && (
+        <section className="programs-match-context" aria-label="University Match comparison filters">
+          <div>
+            <strong>Programmes from your university comparison</strong>
+            <p>
+              {selectedUniversityNames.join(' · ')}
+              {matchDetails.length ? ` · ${matchDetails.join(' · ')}` : ' · using your University Match preferences'}
+            </p>
+          </div>
+          <button type="button" onClick={clearMatchFilters}>Clear comparison filters</button>
+        </section>
+      )}
 
       <section className="programs-personalized" aria-label="Your career matches">
         <div>
@@ -231,6 +275,20 @@ export default function ProgramsPage() {
             {options.cities.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
+        <label className="programs-select">
+          <select value={filters.field} onChange={set('field')}>
+            <option value="any">All fields</option>
+            {options.fields.map((field) => <option key={field.id} value={field.id}>{field.label}</option>)}
+          </select>
+        </label>
+        <label className="programs-select">
+          <select value={filters.sector} onChange={set('sector')}>
+            <option value="any">Public & private</option>
+            {options.sectors.map((sector) => (
+              <option key={sector} value={sector}>{sector === 'public' ? 'Public' : 'Private'}</option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {error && (
@@ -244,7 +302,13 @@ export default function ProgramsPage() {
       )}
 
       <div className="programs-results-heading">
-        <p>{loading ? 'Loading programmes…' : `${visibleItems.length} of ${data.total} programmes`}</p>
+        <p>
+          {loading
+            ? 'Loading programmes…'
+            : savedOnly
+              ? `${visibleItems.length} saved of ${data.count} matching programmes`
+              : `${data.count} programmes match your filters`}
+        </p>
         <button
           type="button"
           className={`programs-saved-toggle${savedOnly ? ' is-active' : ''}`}
@@ -255,16 +319,18 @@ export default function ProgramsPage() {
         </button>
       </div>
 
-      {!loading && data.total === 0 && (
+      {noMatchingPrograms && (
         <div className="programs-empty">
           <div className="programs-empty-icon"><NavIcon name="cap" size={18} /></div>
           <h2>No programmes found</h2>
           <p>No programmes match the current filters, or university programme data has not been read yet.</p>
-          <button type="button" onClick={() => setFilters({ q: '', career: 'any', city: 'any' })}>Clear filters</button>
+          <button type="button" onClick={() => setFilters({
+            q: '', career: 'any', city: 'any', field: 'any', sector: 'any', universities: '',
+          })}>Clear filters</button>
         </div>
       )}
 
-      {!loading && savedOnly && visibleItems.length === 0 && data.total > 0 && (
+      {!noMatchingPrograms && !loading && savedOnly && visibleItems.length === 0 && (
         <div className="programs-empty">
           <div className="programs-empty-icon"><NavIcon name="bookmark" size={18} /></div>
           <h2>No saved programmes</h2>
