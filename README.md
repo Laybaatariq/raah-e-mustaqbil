@@ -47,34 +47,61 @@ provider's latest official requirements.
 
 ## Screenshots
 
-The repository includes the product logo, but does not yet include captured
-screenshots of the application pages. To add them:
+Screenshots of the student-facing frontend pages are included below. The
+original image files are available in [`docs/screenshots/`](docs/screenshots/).
 
-1. Capture the pages at desktop and mobile sizes.
-2. Save the images in `docs/screenshots/` using the filenames below.
-3. Remove the HTML comment markers around the gallery.
-
-<!--
-<p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Student dashboard" width="900">
-</p>
-<p align="center"><em>Dashboard: personalized academic and career overview.</em></p>
-
-<p align="center">
-  <img src="docs/screenshots/career-discovery.png" alt="Career Discovery" width="900">
-</p>
-<p align="center"><em>Career Discovery: explore paths based on a student's profile.</em></p>
-
-<p align="center">
-  <img src="docs/screenshots/university-match.png" alt="University Match and comparison" width="900">
-</p>
-<p align="center"><em>University Match: review and compare university options.</em></p>
-
-<p align="center">
-  <img src="docs/screenshots/humraahi.png" alt="Humraahi student chat" width="900">
-</p>
-<p align="center"><em>Humraahi: ask questions with relevant student context.</em></p>
--->
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Dashboard</strong><br>
+      <img src="docs/screenshots/dashboard.png" alt="Student dashboard with an academic and career overview" width="480">
+    </td>
+    <td align="center" width="50%">
+      <strong>Career Discovery</strong><br>
+      <img src="docs/screenshots/career-discovery.png" alt="Career Discovery page" width="480">
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>University Match</strong><br>
+      <img src="docs/screenshots/university-match.png" alt="University Match results and comparison page" width="480">
+    </td>
+    <td align="center" width="50%">
+      <strong>University Programmes</strong><br>
+      <img src="docs/screenshots/programs.png" alt="University programmes page" width="480">
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Admission Tracker</strong><br>
+      <img src="docs/screenshots/admission.png" alt="Admission Tracker page" width="480">
+    </td>
+    <td align="center" width="50%">
+      <strong>Scholarship Tracker</strong><br>
+      <img src="docs/screenshots/scholarships.png" alt="Scholarship Tracker page" width="480">
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Entry Tests</strong><br>
+      <img src="docs/screenshots/entry-tests.png" alt="Entry Tests page" width="480">
+    </td>
+    <td align="center" width="50%">
+      <strong>Research and FYP/Thesis</strong><br>
+      <img src="docs/screenshots/research.png" alt="Research ideas and thesis project tracker page" width="480">
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Humraahi</strong><br>
+      <img src="docs/screenshots/humraahi.png" alt="Humraahi student guidance chat page" width="480">
+    </td>
+    <td align="center" width="50%">
+      <strong>Saved Items</strong><br>
+      <img src="docs/screenshots/saved-items.png" alt="Saved Items library page" width="480">
+    </td>
+  </tr>
+</table>
 
 ## Features
 
@@ -422,4 +449,9 @@ Stop and restart Vite after editing `frontend/.env.local`. Confirm
 Keep changes focused, preserve user-scoped data boundaries, and add targeted
 tests when changing backend business logic. Do not commit secrets, personal
 student data, or unverified screenshots containing private information.
+
+### Contributors
+
+- Laiba Tariq  — [tariqlaiba637@gmail.com]
+- Malaika Asif Majeed — [malaikaasif113@gmail.com](mailto:malaikaasif113@gmail.com)
 
