@@ -452,7 +452,6 @@ student data, or unverified screenshots containing private information.
 
 ### Contributors
 
-- Laiba Tariq  — [tariqlaiba637@gmail.com]
-(mailto:tariqlaiba637@gmail.com)
+- Laiba Tariq  — [tariqlaiba637@gmail.com](mailto:tariqlaiba637@gmail.com)
 - Malaika Asif Majeed — [malaikaasif113@gmail.com](mailto:malaikaasif113@gmail.com)
 
